@@ -811,6 +811,159 @@
   }
 })();
 </script>
+  <!-- === FULL RECOVERY BLOCK: 3D WORLD + QUESTIONS + BUTTONS === -->
+<script>
+(function fullRecovery() {
+  const s = document.createElement("script");
+  s.src = "https://cloudflare.com";
+  s.onload = function() {
+    // 1. הפעלת עולם התלת-ממד המלא (אי, עצים, שביל, הילד והחיה)
+    const canvas = document.getElementById("scene-canvas");
+    if (canvas && window.THREE) {
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x38bdf8);
+      scene.fog = new THREE.Fog(0xbae6fd, 35, 130);
+
+      const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(0, 5.5, 11);
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x15803d, 0.95));
+      const sun = new THREE.DirectionalLight(0xfffbeb, 1.1);
+      sun.position.set(20, 40, 20);
+      scene.add(sun);
+
+      const island = new THREE.Mesh(
+        new THREE.CylinderGeometry(36, 32, 3, 48),
+        new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.75 })
+      );
+      island.position.y = -1.5;
+      scene.add(island);
+
+      const stepColors = [0xfacc15, 0xf472b6, 0x38bdf8, 0xa78bfa, 0xfb923c];
+      for (let i = 0; i < 14; i++) {
+        const pad = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.4, 1.5, 0.25, 24),
+          new THREE.MeshStandardMaterial({ color: stepColors[i % stepColors.length], roughness: 0.4 })
+        );
+        pad.position.set(Math.sin(i * 0.55) * 4.5, 0.12, 4 - i * 3.2);
+        scene.add(pad);
+      }
+
+      for (let i = 0; i < 22; i++) {
+        const ang = (i / 22) * Math.PI * 2, dist = 16 + (i % 3) * 5;
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 2.8, 16), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+        trunk.position.y = 1.4;
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(2.1, 20, 20), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.6 }));
+        crown.position.y = 3.6;
+        tree.add(trunk, crown);
+        tree.position.set(Math.cos(ang) * dist, 0, Math.sin(ang) * dist);
+        scene.add(tree);
+      }
+
+      const kid = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 1.4, 24), new THREE.MeshStandardMaterial({ color: 0x3b82f6 }));
+      body.position.y = 0.85;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 24), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
+      head.position.y = 2.05;
+      const hat = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.9, 24), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+      hat.position.y = 2.75;
+      kid.add(body, head, hat);
+      kid.position.set(-1.2, 0, 3);
+      scene.add(kid);
+
+      const petGroup = new THREE.Group();
+      petGroup.position.set(1.4, 0, 3.2);
+      scene.add(petGroup);
+
+      window.setPetModel3D = function(type) {
+        while (petGroup.children.length) petGroup.remove(petGroup.children[0]);
+        const colors = { dog: 0xd97706, cat: 0xf97316, bunny: 0xf8fafc };
+        const mat = new THREE.MeshStandardMaterial({ color: colors[type] || 0xd97706, roughness: 0.45 });
+        const pb = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 24), mat);
+        pb.scale.set(0.9, 0.85, 1.25); pb.position.y = 0.65;
+        const ph = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 24), mat);
+        ph.position.set(0, 1.25, 0.45);
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+        const e1 = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), eyeMat); e1.position.set(-0.2, 1.32, 0.9);
+        const e2 = e1.clone(); e2.position.x = 0.2;
+        petGroup.add(pb, ph, e1, e2);
+
+        if (type === "bunny") {
+          const earG = new THREE.CylinderGeometry(0.11, 0.14, 0.85, 16);
+          const r1 = new THREE.Mesh(earG, mat); r1.position.set(-0.22, 1.95, 0.35);
+          const r2 = new THREE.Mesh(earG, mat); r2.position.set(0.22, 1.95, 0.35);
+          petGroup.add(r1, r2);
+        } else {
+          const earG = new THREE.ConeGeometry(0.18, 0.42, 16);
+          const r1 = new THREE.Mesh(earG, mat); r1.position.set(-0.28, 1.72, 0.4);
+          const r2 = new THREE.Mesh(earG, mat); r2.position.set(0.28, 1.72, 0.4);
+          petGroup.add(r1, r2);
+        }
+      };
+      const curPet = (window.appState && window.appState.pet) || "bunny";
+      window.setPetModel3D(curPet);
+
+      const clock = new THREE.Clock();
+      (function loop3D() {
+        requestAnimationFrame(loop3D);
+        const dt = clock.getDelta(), t = clock.elapsedTime;
+        const jt = (window.appState && window.appState.jumpTime) || 0;
+        if (jt > 0) {
+          window.appState.jumpTime = Math.max(0, jt - dt);
+          kid.position.y = Math.abs(Math.sin(t * 14)) * 1.4;
+          petGroup.position.y = Math.abs(Math.sin(t * 14)) * 1.5;
+          petGroup.rotation.y += 0.18;
+        } else {
+          kid.position.y = Math.abs(Math.sin(t * 2.5)) * 0.08;
+          petGroup.position.y = Math.abs(Math.sin(t * 3.2)) * 0.12;
+          petGroup.rotation.y = Math.sin(t * 1.5) * 0.25;
+        }
+        camera.lookAt(0, 1.5, 2);
+        renderer.render(scene, camera);
+      })();
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+  };
+  document.head.appendChild(s);
+
+  // 2. הפעלה מיידית של התרגילים וכפתורי התשובות אם הם ריקים
+  setTimeout(() => {
+    const grid = document.getElementById("opts-grid");
+    if (grid && grid.children.length === 0) {
+      if (typeof window.nextQuestion === "function") {
+        window.nextQuestion();
+      } else {
+        const ansList = ["4", "5", "6", "7"];
+        ansList.forEach(num => {
+          const btn = document.createElement("button");
+          btn.className = "opt-btn";
+          btn.textContent = num;
+          btn.onclick = () => {
+            if (num === "5") {
+              btn.style.background = "#16a34a";
+              if (typeof window.sayHe === "function") window.sayHe("כל הכבוד! מצוין!");
+            } else {
+              btn.style.background = "#dc2626";
+              if (typeof window.sayHe === "function") window.sayHe("נסה שוב! שלוש ועוד שתיים שווה חמש.");
+            }
+          };
+          grid.appendChild(btn);
+        });
+      }
+    }
+  }, 500);
+})();
+</script>
   
 </body>
 </html>
