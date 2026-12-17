@@ -1923,6 +1923,236 @@
   }, 450);
 })();
 </script>
+  <!-- === FIXED PROMINENT ALBUM BUTTON + COMPLETE STICKER ALBUM === -->
+<style>
+  #floating-album-btn {
+    position: fixed;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 85;
+    background: linear-gradient(180deg, #fde047 0%, #d97706 100%);
+    color: #111827;
+    border: 2.5px solid #ffffff;
+    border-radius: 999px;
+    padding: 7px 18px;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+    white-space: nowrap;
+  }
+</style>
+
+<button type="button" id="floating-album-btn">📒 אַלְבּוֹם מַדְבֵּקוֹת (<span id="top-coin-count">20</span> 🪙)</button>
+
+<script>
+(function ensureAlbumAndStickers() {
+  // הסרת כפתור ישן אם נדחק הצידה
+  const oldBtn = document.getElementById("open-album");
+  if (oldBtn) oldBtn.style.display = "none";
+
+  // וידוא שחלון האלבום קיים על המסך
+  if (!document.getElementById("modal-album")) {
+    const m = document.createElement("div");
+    m.id = "modal-album";
+    m.className = "modal-bg";
+    m.style.zIndex = "140";
+    m.innerHTML = `
+      <div class="modal-box" style="border-color:#facc15;max-width:560px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:23px;font-weight:700;color:#fde047;">📒 אַלְבּוֹם הַנִּצָּחוֹן וְחָנוּת VIP</span>
+          <button id="close-album-x" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-weight:700;cursor:pointer;">✕</button>
+        </div>
+        <div style="background:#0f172a;border:2px solid #facc15;border-radius:14px;padding:8px 12px;margin:10px 0;display:flex;justify-content:space-between;font-size:18px;">
+          <span>🪙 הַמַּטְבְּעוֹת שֶׁלְּךָ: <b id="album-coins-val" style="color:#fde047;">20</b></span>
+          <span style="color:#93c5fd;">הַשְׁלֵם סִדְרָה = +50 🪙</span>
+        </div>
+        <div id="album-series-holder"></div>
+        <div style="background:#1e1b4b;border:2px solid #a78bfa;border-radius:16px;padding:10px;margin-top:8px;">
+          <div style="font-size:18px;font-weight:700;color:#c4b5fd;margin-bottom:6px;">👑 חָנוּת VIP:</div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+            <button id="vip-jump-btn" class="nav-btn tutor" style="padding:10px;font-size:16px;">🚀 +3 שְׁלָבִים קָדִימָה (40 🪙)</button>
+            <button id="vip-points-btn" class="nav-btn games" style="padding:10px;font-size:16px;">⭐ +100 נְקֻדּוֹת (30 🪙)</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(m);
+  }
+
+  window.stickerAlbumData = window.stickerAlbumData || {
+    coins: 20,
+    unlocked: new Set(["🐶"]),
+    glued: new Set(),
+    series: [
+      { title: "🐾 סִדְרָה 1: חַיּוֹת מְתוּקוֹת", items: ["🐶", "🐱", "🐰", "🦁"], done: false },
+      { title: "🚀 סִדְרָה 2: חָלָל וְכוֹכָבִים", items: ["🚀", "🛸", "🌟", "🌙"], done: false },
+      { title: "🍎 סִדְרָה 3: מַמְלֶכֶת הַפֵּרוֹת", items: ["🍎", "🍌", "🍓", "🍉"], done: false }
+    ]
+  };
+
+  window.renderFullAlbum = function() {
+    const st = window.stickerAlbumData;
+    const cTop = document.getElementById("top-coin-count");
+    const cIn = document.getElementById("album-coins-val");
+    if (cTop) cTop.textContent = st.coins;
+    if (cIn) cIn.textContent = st.coins;
+
+    const holder = document.getElementById("album-series-holder");
+    if (!holder) return;
+    holder.innerHTML = "";
+
+    st.series.forEach(ser => {
+      const box = document.createElement("div");
+      box.style.cssText = "background:#1e293b;border:2px solid #38bdf8;border-radius:16px;padding:10px;margin-bottom:10px;text-align:right;";
+      const count = ser.items.filter(x => st.glued.has(x)).length;
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;"><span>${ser.title}</span><span style="color:#4ade80;">${count}/4 מֻדְבָּקוֹת</span></div>`;
+
+      const row = document.createElement("div");
+      row.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;";
+
+      ser.items.forEach(sym => {
+        const slot = document.createElement("div");
+        const isGlued = st.glued.has(sym);
+        const isReady = st.unlocked.has(sym) && !isGlued;
+        slot.style.cssText = "height:66px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;cursor:pointer;" +
+          (isGlued ? "border:2.5px solid #4ade80;background:#064e3b;" :
+           isReady ? "border:2.5px solid #facc15;background:#1e3a8a;" :
+                     "border:2px dashed #64748b;background:#0f172a;");
+
+        if (isGlued) {
+          slot.innerHTML = `<span>${sym}</span><span style="font-size:12px;color:#86efac;">מֻדְבָּק ✓</span>`;
+        } else if (isReady) {
+          slot.innerHTML = `<span>${sym}</span><span style="font-size:12px;color:#fde047;">לְחַץ לְהַדְבִּיק!</span>`;
+          slot.onclick = () => {
+            st.glued.add(sym);
+            window.sayHe("איזה יופי! הדבקת מדבקה חדשה באלבום הניצחון!");
+            if (!ser.done && ser.items.every(k => st.glued.has(k))) {
+              ser.done = true;
+              st.coins += 50;
+              window.sayHe("כל הכבוד! השלמת סדרה שלמה וזכית בחמישים מטבעות זהב!");
+            }
+            window.renderFullAlbum();
+          };
+        } else {
+          slot.innerHTML = `<span style="opacity:0.25;">❓</span><span style="font-size:12px;color:#64748b;">נָעוּל</span>`;
+        }
+        row.appendChild(slot);
+      });
+      box.appendChild(row);
+      holder.appendChild(box);
+    });
+  };
+})();
+</script>
+  <!-- === RELIABLE NATURAL HEBREW VOICE ENGINE & ALBUM SYNC === -->
+<script>
+(function initRockSolidHebrewVoice() {
+  const LETTER_PRONOUNCE = {
+    "א": "אָלֶף", "ב": "בֵּית", "ג": "גִּימֶל", "ד": "דָּלֶת", "ה": "הֵא",
+    "ו": "וָו", "ז": "זַיִן", "ח": "חֵית", "ט": "טֵית", "י": "יוֹד",
+    "כ": "כַּף", "ך": "כַּף סוֹפִית", "ל": "לָמֶד", "מ": "מֵם", "ם": "מֵם סוֹפִית",
+    "נ": "נוּן", "ן": "נוּן סוֹפִית", "ס": "סָמֶךְ", "ע": "עַיִן", "פ": "פֵּא",
+    "ף": "פֵּא סוֹפִית", "צ": "צָדִי", "ץ": "צָדִי סוֹפִית", "ק": "קוֹף",
+    "ר": "רֵישׁ", "ש": "שִׁין", "ת": "תָּו"
+  };
+
+  function cleanTextForIsraeliSpeech(raw) {
+    let t = String(raw || "");
+    // הסרת אימוג'ים כדי שלא יוקראו באנגלית
+    t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ");
+    // הסרת ניקוד כדי שמנוע הדיבור יקרא עברית ישראלית טבעית ולא יסתבך
+    t = t.replace(/[\u0591-\u05C7]/g, "");
+    // תיקון הגייה לשם נווה ולאותיות בודדות
+    t = t.replace(/נווה/g, "נָוֶוה");
+    t = t.replace(/(^|\s)([א-ת])'(?=\s|$|[.,!?])/g, (_, sp, ch) => sp + (LETTER_PRONOUNCE[ch] || ch));
+    t = t.replace(/(האות|באות)\s+([א-ת])(?=\s|$|[.,!?])/g, (_, p, ch) => p + " " + (LETTER_PRONOUNCE[ch] || ch));
+    return t.replace(/\s+/g, " ").trim();
+  }
+
+  let heVoice = null;
+  function detectHebrewVoice() {
+    if (!("speechSynthesis" in window)) return;
+    const all = window.speechSynthesis.getVoices() || [];
+    const heOnly = all.filter(v => (v.lang || "").toLowerCase().indexOf("he") !== -1);
+    heVoice = heOnly.find(v => /google/i.test(v.name)) || heOnly[0] || null;
+  }
+
+  if ("speechSynthesis" in window) {
+    detectHebrewVoice();
+    window.speechSynthesis.onvoiceschanged = detectHebrewVoice;
+  }
+
+  // פונקציית דיבור ראשית שמונעת השתקה (Resume + Cancel)
+  window.sayHe = function(text) {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.resume();
+      window.speechSynthesis.cancel();
+      if (!heVoice) detectHebrewVoice();
+
+      const spoken = cleanTextForIsraeliSpeech(text);
+      if (!spoken) return;
+
+      const utter = new SpeechSynthesisUtterance(spoken);
+      utter.lang = "he-IL";
+      if (heVoice) utter.voice = heVoice;
+      utter.rate = 0.88;
+      utter.pitch = 1.04;
+      utter.volume = 1.0;
+
+      // שמירה בזיכרון הגלובלי למניעת קטיעה מוקדמת בדפדפן
+      window._activeUtterance = utter;
+      window.speechSynthesis.speak(utter);
+    } catch (e) {}
+  };
+
+  // חיבור כפתור האלבום הבולט וכפתורי הסגירה
+  const floatAlbumBtn = document.getElementById("floating-album-btn");
+  if (floatAlbumBtn) {
+    floatAlbumBtn.onclick = function() {
+      const m = document.getElementById("modal-album");
+      if (m) m.style.display = "block";
+      if (typeof window.renderFullAlbum === "function") window.renderFullAlbum();
+      window.sayHe("ברוכים הבאים לאלבום הניצחון! הדביקו את המדבקות שזכיתם בהן.");
+    };
+  }
+
+  const closeX = document.getElementById("close-album-x");
+  if (closeX) {
+    closeX.onclick = function() {
+      const m = document.getElementById("modal-album");
+      if (m) m.style.display = "none";
+    };
+  }
+
+  // חיבור כפתור "פתח אלבום והדבק עכשיו" בחלון הזכייה הקופץ
+  const popOpenBtn = document.getElementById("btn-pop-open-album");
+  if (popOpenBtn) {
+    popOpenBtn.onclick = function() {
+      const ov = document.getElementById("sticker-popup-overlay");
+      if (ov) ov.style.display = "none";
+      const emojiEl = document.getElementById("pop-sticker-emoji");
+      if (emojiEl && window.stickerAlbumData) {
+        window.stickerAlbumData.unlocked.add(emojiEl.textContent.trim());
+      }
+      if (floatAlbumBtn) floatAlbumBtn.click();
+    };
+  }
+
+  // חיבור כפתור "הקרא לי שוב" ישירות לקריין העברי
+  const speakAgainBtn = document.getElementById("btn-speak-q");
+  if (speakAgainBtn) {
+    speakAgainBtn.onclick = function() {
+      const qEl = document.getElementById("q-text");
+      const msg = (window.gameProgress && window.gameProgress.currentSpeech) || (qEl ? qEl.textContent : "");
+      window.sayHe(msg);
+    };
+  }
+})();
+</script>
+  
 
   
 </body>
