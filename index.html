@@ -8,11 +8,10 @@
   <title>עולם כיתה א' 3D - לומדים, משחקים ומטפלים בחיות!</title>
   <link rel="stylesheet" href="https://googleapis.com" />
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: 'Rubik', Arial, sans-serif; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #090d16; color: #fff; }
     #scene-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-    /* חלונות פתיחה (הרשמה ובחירת חיה) */
     .full-overlay {
       position: fixed; inset: 0; z-index: 120;
       background: radial-gradient(circle at top, #0369a1, #090d16);
@@ -24,9 +23,9 @@
       box-shadow: 0 18px 45px rgba(0,0,0,0.9);
     }
     .name-input {
-      width: 100%; padding: 13px; margin: 14px 0; border-radius: 16px;
+      width: 100%; padding: 14px; margin: 14px 0; border-radius: 16px;
       border: 2.5px solid #38bdf8; background: #1e293b; color: #fde047;
-      font-size: 22px; font-weight: 900; text-align: center; outline: none;
+      font-size: 23px; font-weight: 900; text-align: center; outline: none;
     }
     .pet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
     .pet-card {
@@ -40,132 +39,132 @@
       cursor: pointer; box-shadow: 0 5px 0 #14532d;
     }
 
-    /* סרגל עליון מותאם לנייד */
     .top-hud {
       position: fixed; top: 8px; right: 8px; left: 8px; z-index: 30;
       display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; pointer-events: none;
     }
     .status-pill {
       pointer-events: auto; background: rgba(15, 23, 42, 0.92); border: 2px solid #facc15;
-      border-radius: 999px; padding: 5px 12px; font-weight: 900; font-size: 13px;
+      border-radius: 999px; padding: 6px 14px; font-weight: 900; font-size: 14px;
       display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.65);
     }
     .nav-pills { pointer-events: auto; display: flex; gap: 5px; flex-wrap: wrap; }
     .nav-btn {
-      border: 2px solid #fff; border-radius: 999px; padding: 6px 11px;
-      font-weight: 900; font-size: 12.5px; cursor: pointer; color: #fff;
+      border: 2px solid #fff; border-radius: 999px; padding: 7px 12px;
+      font-weight: 900; font-size: 13px; cursor: pointer; color: #fff;
       background: linear-gradient(180deg, #38bdf8, #0284c7);
     }
     .nav-btn.tutor { background: linear-gradient(180deg, #a78bfa, #7c3aed); }
     .nav-btn.games { background: linear-gradient(180deg, #f472b6, #db2777); }
     .nav-btn.guide { background: linear-gradient(180deg, #fde047, #d97706); color: #111; }
 
-    /* אמצע מסך: עולמות מצד שמאל וטיפול בחיה מצד ימין */
     .mid-panels {
-      position: fixed; top: 54px; right: 8px; left: 8px; z-index: 26;
+      position: fixed; top: 58px; right: 8px; left: 8px; z-index: 26;
       display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none;
     }
-    .worlds-col { pointer-events: auto; display: flex; flex-direction: column; gap: 5px; max-width: 48%; }
+    .worlds-col { pointer-events: auto; display: flex; flex-direction: column; gap: 6px; max-width: 48%; }
     .w-btn {
       background: rgba(15, 23, 42, 0.92); border: 2px solid #facc15; color: #fef08a;
-      border-radius: 12px; padding: 7px 10px; font-weight: 900; font-size: 12px; cursor: pointer; text-align: right;
+      border-radius: 14px; padding: 9px 12px; font-weight: 900; font-size: 13.5px; cursor: pointer; text-align: right;
     }
     .w-btn.active { background: linear-gradient(90deg, #f59e0b, #d97706); color: #111; border-color: #fff; }
 
     .pet-box {
-      pointer-events: auto; width: 175px; max-width: 48%;
-      background: rgba(15, 23, 42, 0.92); border: 2px solid #38bdf8; border-radius: 16px; padding: 8px 10px;
+      pointer-events: auto; width: 182px; max-width: 48%;
+      background: rgba(15, 23, 42, 0.92); border: 2px solid #38bdf8; border-radius: 16px; padding: 9px 11px;
     }
     .cry-alert {
       display: none; background: #fee2e2; color: #991b1b; border: 1.5px solid #ef4444;
-      border-radius: 10px; padding: 4px 6px; font-size: 11px; font-weight: 900; text-align: center; margin-bottom: 5px;
+      border-radius: 10px; padding: 5px 6px; font-size: 11.5px; font-weight: 900; text-align: center; margin-bottom: 5px;
     }
-    .bar-track { width: 100%; height: 7px; background: #1e293b; border-radius: 99px; margin: 2px 0 5px 0; overflow: hidden; }
+    .bar-track { width: 100%; height: 8px; background: #1e293b; border-radius: 99px; margin: 2px 0 6px 0; overflow: hidden; }
     .bar-val { height: 100%; border-radius: 99px; transition: width 0.3s; }
     .care-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 5px; }
     .c-btn {
       background: #1e293b; border: 1.5px solid #38bdf8; color: #fff; border-radius: 8px;
-      padding: 5px 2px; font-size: 11px; font-weight: 800; cursor: pointer;
+      padding: 6px 2px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
 
-    /* כרטיס תרגיל תחתון מותאם לנייד */
     .task-dock {
       position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 32;
-      width: min(560px, 95vw); background: rgba(15, 23, 42, 0.96); border: 3px solid #facc15;
-      border-radius: 22px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+      width: min(620px, 96vw); background: linear-gradient(165deg, #1e1b4b 0%, #0f172a 100%);
+      border: 3.5px solid #facc15; border-radius: 26px; padding: 15px 16px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.9);
     }
     .q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .voice-btn {
-      background: #38bdf8; color: #0f172a; border: none; border-radius: 999px;
-      padding: 4px 11px; font-weight: 900; font-size: 12px; cursor: pointer;
+      background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; border: 2px solid #fff;
+      border-radius: 999px; padding: 6px 13px; font-weight: 900; font-size: 13.5px; cursor: pointer;
     }
-    .q-title { font-size: 19px; font-weight: 900; text-align: center; color: #fef08a; margin: 4px 0 10px 0; }
-    .opts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .q-title { font-size: 24px; font-weight: 900; text-align: center; color: #ffffff; margin: 8px 0 13px 0; line-height: 1.35; }
+    .math-ltr {
+      direction: ltr; unicode-bidi: isolate; display: inline-block;
+      background: linear-gradient(180deg, #f59e0b, #b45309); color: #ffffff;
+      border: 2px solid #fde047; padding: 2px 13px; border-radius: 14px; margin: 0 5px; font-size: 26px;
+    }
+    .opts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
     .opt-btn {
-      background: linear-gradient(180deg, #1e293b, #0f172a); border: 2px solid #38bdf8; color: #fff;
-      border-radius: 14px; padding: 10px; font-size: 17px; font-weight: 900; cursor: pointer;
+      background: linear-gradient(180deg, #2563eb 0%, #1e3a8a 100%); border: 2.5px solid #93c5fd;
+      color: #fff; border-radius: 18px; padding: 13px 8px; font-size: 22px; font-weight: 900;
+      cursor: pointer; box-shadow: 0 5px 0 #172554;
     }
     .hint-panel {
-      display: none; margin-top: 8px; background: rgba(250, 204, 21, 0.16); border: 2px solid #facc15;
-      border-radius: 12px; padding: 8px 10px; color: #fef9c3; font-size: 13.5px; font-weight: 800; line-height: 1.45;
+      display: none; margin-top: 10px; background: rgba(250, 204, 21, 0.22); border: 2.5px solid #fde047;
+      border-radius: 14px; padding: 10px 12px; color: #ffffff; font-size: 16px; font-weight: 800; line-height: 1.5;
     }
 
-    /* חלונות קופצים (מורה פרטי, משחקים, הדרכה) */
     .modal-bg {
       display: none; position: fixed; inset: 0; z-index: 95;
       background: rgba(0,0,0,0.88); backdrop-filter: blur(5px); padding: 12px; overflow-y: auto;
     }
     .modal-box {
-      max-width: 540px; margin: 12px auto; background: #0f172a; border: 3px solid #f472b6;
+      max-width: 550px; margin: 12px auto; background: #0f172a; border: 3px solid #f472b6;
       border-radius: 24px; padding: 16px;
     }
     .cats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 10px 0; }
     .cat-tab {
       background: #1e293b; border: 2px solid #64748b; color: #e2e8f0;
-      border-radius: 12px; padding: 9px 6px; font-weight: 900; font-size: 13px; cursor: pointer;
+      border-radius: 12px; padding: 10px 6px; font-weight: 900; font-size: 14px; cursor: pointer;
     }
     .cat-tab.active { background: linear-gradient(180deg, #fde047, #d97706); color: #111; border-color: #fff; }
-    .play-box { background: #1e293b; border-radius: 16px; padding: 12px; margin-top: 8px; min-height: 200px; text-align: center; }
+    .play-box { background: #1e293b; border-radius: 16px; padding: 14px; margin-top: 8px; min-height: 200px; text-align: center; }
     .balloon {
-      display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 74px;
-      border-radius: 50%; margin: 5px; font-size: 19px; font-weight: 900; color: #fff; border: 2px solid #fff; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; width: 66px; height: 76px;
+      border-radius: 50%; margin: 5px; font-size: 21px; font-weight: 900; color: #fff; border: 2px solid #fff; cursor: pointer;
     }
     .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
     .mem-card {
-      background: #0284c7; border: 2px solid #fff; border-radius: 12px; height: 58px;
-      font-size: 18px; font-weight: 900; color: #fff; cursor: pointer;
+      background: #0284c7; border: 2px solid #fff; border-radius: 12px; height: 60px;
+      font-size: 22px; font-weight: 900; color: #fff; cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <!-- שלב 1: מסך הרשמה קולי בעברית -->
   <div class="full-overlay" id="screen-register">
     <div class="hero-card">
       <div style="font-size:48px;">👋🌟</div>
-      <div style="font-size:25px;font-weight:900;color:#facc15;">ברוך הבא! מה שמך?</div>
-      <div style="font-size:14.5px;color:#e2e8f0;margin-top:6px;">כתבו כאן את השם שלכם כדי שנוכל לברך אתכם ולהתחיל:</div>
+      <div style="font-size:26px;font-weight:900;color:#facc15;">ברוך הבא! מה שמך?</div>
+      <div style="font-size:15.5px;color:#e2e8f0;margin-top:6px;">כתבו כאן את השם שלכם כדי שנוכל לברך אתכם ולהתחיל:</div>
       <input type="text" id="input-kid-name" class="name-input" placeholder="הקלידו כאן את השם..." autocomplete="off" />
       <div style="display:flex;gap:8px;">
-        <button type="button" id="btn-voice-ask" style="background:#38bdf8;color:#0f172a;border:none;border-radius:999px;padding:0 16px;font-weight:900;font-size:18px;cursor:pointer;">🔊</button>
+        <button type="button" id="btn-voice-ask" style="background:#38bdf8;color:#0f172a;border:none;border-radius:999px;padding:0 16px;font-weight:900;font-size:20px;cursor:pointer;">🔊</button>
         <button type="button" id="btn-save-name" class="big-green-btn" style="background:linear-gradient(180deg,#fde047,#d97706);color:#111;box-shadow:0 5px 0 #78350f;">✨ המשך</button>
       </div>
     </div>
   </div>
-    <!-- שלב 2: בחירת חיה מלווה -->
-  <div class="full-overlay" id="screen-pets" style="display:none;z-index:110;">
+    <div class="full-overlay" id="screen-pets" style="display:none;z-index:110;">
     <div class="hero-card">
-      <div style="font-size:22px;font-weight:900;color:#facc15;" id="welcome-kid-title">ברוך הבא! בחר חבר למסלול</div>
-      <div style="font-size:14px;color:#cbd5e1;margin-top:4px;">החיה תלווה אותך, תקפוץ שתצליח ותבקש אוכל ומים בין לבין:</div>
+      <div style="font-size:23px;font-weight:900;color:#facc15;" id="welcome-kid-title">ברוך הבא! בחר חבר למסלול</div>
+      <div style="font-size:14.5px;color:#cbd5e1;margin-top:4px;">החיה תלווה אותך, תקפוץ שתצליח ותבקש אוכל ומים בין לבין:</div>
       <div class="pet-grid">
-        <div class="pet-card selected" data-pet="dog"><div style="font-size:38px;">🐶</div><div style="font-weight:900;font-size:13px;">שוקו הכלבלב</div></div>
-        <div class="pet-card" data-pet="cat"><div style="font-size:38px;">🐱</div><div style="font-weight:900;font-size:13px;">מיצי החתלתול</div></div>
-        <div class="pet-card" data-pet="bunny"><div style="font-size:38px;">🐰</div><div style="font-weight:900;font-size:13px;">שלג הארנבון</div></div>
+        <div class="pet-card selected" data-pet="dog"><div style="font-size:40px;">🐶</div><div style="font-weight:900;font-size:14px;">שוקו הכלבלב</div></div>
+        <div class="pet-card" data-pet="cat"><div style="font-size:40px;">🐱</div><div style="font-weight:900;font-size:14px;">מיצי החתלתול</div></div>
+        <div class="pet-card" data-pet="bunny"><div style="font-size:40px;">🐰</div><div style="font-weight:900;font-size:14px;">שלג הארנבון</div></div>
       </div>
       <button class="big-green-btn" id="btn-enter-world">🚀 יוצאים להרפתקה!</button>
     </div>
   </div>
 
-  <!-- סרגל עליון -->
   <div class="top-hud">
     <div class="status-pill">
       <span id="hud-kid-name">👋 שלום</span>
@@ -182,7 +181,6 @@
     </div>
   </div>
 
-  <!-- פאנלים אמצעיים: עולמות + טיפול בחיה -->
   <div class="mid-panels">
     <div class="worlds-col">
       <button class="w-btn active" data-world="math">🔢 אי החשבון</button>
@@ -191,11 +189,11 @@
     </div>
 
     <div class="pet-box">
-      <div style="font-weight:900;font-size:12.5px;color:#38bdf8;margin-bottom:3px;" id="hud-pet-name">🐶 שוקו</div>
+      <div style="font-weight:900;font-size:13.5px;color:#38bdf8;margin-bottom:3px;" id="hud-pet-name">🐶 שוקו</div>
       <div class="cry-alert" id="pet-cry">😢 אני רעב וצמא!</div>
-      <div style="font-size:10.5px;">🍎 שובע</div>
+      <div style="font-size:11px;">🍎 שובע</div>
       <div class="bar-track"><div id="bar-food" class="bar-val" style="width:80%;background:#4ade80;"></div></div>
-      <div style="font-size:10.5px;">💧 שמחה</div>
+      <div style="font-size:11px;">💧 שמחה</div>
       <div class="bar-track"><div id="bar-happy" class="bar-val" style="width:85%;background:#38bdf8;"></div></div>
       <div class="care-row">
         <button class="c-btn" id="do-feed">🍎 אוכל</button>
@@ -205,23 +203,21 @@
     </div>
   </div>
 
-  <!-- כרטיס התרגיל הפעיל -->
   <div class="task-dock">
     <div class="q-top">
-      <span style="font-size:12px;color:#93c5fd;font-weight:800;" id="hud-world-title">אי החשבון • שלב 1</span>
+      <span style="font-size:14px;color:#fde047;font-weight:900;" id="hud-world-title">אי החשבון • שלב 1</span>
       <button class="voice-btn" id="btn-speak-q">🔊 הקרא לי שוב</button>
     </div>
-    <div class="q-title" id="q-text">כמה זה 3 + 2 ?</div>
+    <div class="q-title" id="q-text">טוען תרגיל...</div>
     <div class="opts-grid" id="opts-grid"></div>
     <div class="hint-panel" id="hint-panel"></div>
   </div>
 
-  <!-- חלון מורה פרטי לפי קטגוריות -->
   <div class="modal-bg" id="modal-tutor">
     <div class="modal-box" style="border-color:#a78bfa;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:19px;font-weight:900;color:#c4b5fd;">👩‍🏫 מורה פרטי בעברית (לפי קטגוריות)</span>
-        <button id="close-tutor" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer;">✕</button>
+        <span style="font-size:20px;font-weight:900;color:#c4b5fd;">👩‍🏫 מורה פרטי בעברית (לפי קטגוריות)</span>
+        <button id="close-tutor" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer;">✕</button>
       </div>
       <div class="cats-grid">
         <button class="cat-tab active" data-tcat="math">➕ חשבון וספירה</button>
@@ -230,23 +226,22 @@
         <button class="cat-tab" data-tcat="shapes">🔷 צורות והיגיון</button>
       </div>
       <div class="play-box" style="text-align:right;">
-        <div id="t-title" style="font-size:17px;font-weight:900;color:#fde047;"></div>
-        <div id="t-visual" style="font-size:23px;text-align:center;margin:10px 0;"></div>
-        <div id="t-desc" style="font-size:15px;line-height:1.55;"></div>
+        <div id="t-title" style="font-size:18px;font-weight:900;color:#fde047;"></div>
+        <div id="t-visual" style="font-size:24px;text-align:center;margin:10px 0;"></div>
+        <div id="t-desc" style="font-size:16px;line-height:1.6;"></div>
         <div style="display:flex;gap:8px;margin-top:12px;">
-          <button class="nav-btn" id="t-replay" style="flex:1;padding:10px;">🔊 הקרא הסבר</button>
-          <button class="nav-btn games" id="t-next" style="flex:1;padding:10px;">➡️ שיעור הבא</button>
+          <button class="nav-btn" id="t-replay" style="flex:1;padding:11px;font-size:14px;">🔊 הקרא הסבר</button>
+          <button class="nav-btn games" id="t-next" style="flex:1;padding:11px;font-size:14px;">➡️ שיעור הבא</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- חלון עולם המשחקים -->
   <div class="modal-bg" id="modal-games">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:19px;font-weight:900;color:#f472b6;">🎮 עולם המשחקים של כיתה א'</span>
-        <button id="close-games" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer;">✕</button>
+        <span style="font-size:20px;font-weight:900;color:#f472b6;">🎮 עולם המשחקים של כיתה א'</span>
+        <button id="close-games" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer;">✕</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;">
         <button class="nav-btn" id="g-balloons">🎈 בלונים</button>
@@ -257,15 +252,14 @@
     </div>
   </div>
 
-  <!-- חלון הדרכה בעברית -->
   <div class="modal-bg" id="modal-guide">
     <div class="modal-box" style="border-color:#facc15;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:19px;font-weight:900;color:#facc15;">📖 הדרכה לילד ולהורה</span>
-        <button id="close-guide" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer;">✕</button>
+        <span style="font-size:20px;font-weight:900;color:#facc15;">📖 הדרכה לילד ולהורה</span>
+        <button id="close-guide" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer;">✕</button>
       </div>
-      <div style="font-size:14.5px;line-height:1.6;margin-top:10px;">
-        <p><b>1. הקראה אישית בעברית:</b> המערכת מקריאה כל שאלה וכל הסבר בקול ברור ופונה לילד בשמו.</p>
+      <div style="font-size:15.5px;line-height:1.65;margin-top:10px;">
+        <p><b>1. הקראה אישית בעברית:</b> המערכת מקריאה כל שאלה וכל הסבר בקול עדין ופונה לילד בשמו.</p>
         <p><b>2. הסבר קליל לטעויות:</b> בכל טעות מופיע הסבר ויזואלי וקולי שמלמד איך לפתור עד שמצליחים.</p>
         <p><b>3. מורה פרטי וירטואלי:</b> לחצו על <b>👩‍🏫 מורה פרטי</b> לשיעורים מסודרים ב-4 קטגוריות.</p>
         <p><b>4. טיפול בחיה המלווה:</b> כשהחיה רעבה או צמאה היא בוכה — האכילו, השקו ולטפו אותה לנקודות בונוס!</p>
@@ -274,22 +268,54 @@
   </div>
 
   <canvas id="scene-canvas"></canvas>
-
-    <script>
+   <script>
     const appState = {
       kidName: "", pet: "dog", score: 0, stage: 1, world: "math",
       food: 80, happy: 85, curQ: null, jumpTime: 0
     };
+    const usedQuestions = new Set();
+
+    function playClap() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        for (let i = 0; i < 9; i++) {
+          const st = now + i * 0.11;
+          const dur = 0.085;
+          const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let j = 0; j < data.length; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (ctx.sampleRate * 0.024));
+          const src = ctx.createBufferSource(); src.buffer = buf;
+          const flt = ctx.createBiquadFilter(); flt.type = "bandpass"; flt.frequency.value = 1200 + Math.random() * 400;
+          const g = ctx.createGain(); g.gain.setValueAtTime(0.45, st); g.gain.exponentialRampToValueAtTime(0.01, st + dur);
+          src.connect(flt); flt.connect(g); g.connect(ctx.destination); src.start(st);
+        }
+      } catch (e) {}
+    }
+
+    let bestVoice = null;
+    function loadHeVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const vs = window.speechSynthesis.getVoices() || [];
+      const he = vs.filter(v => (v.lang || "").toLowerCase().includes("he"));
+      bestVoice = he.find(v => /google|carmit|hila|female/i.test(v.name)) || he[0] || null;
+    }
+    if ("speechSynthesis" in window) { loadHeVoice(); window.speechSynthesis.onvoiceschanged = loadHeVoice; }
 
     function sayHe(txt) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(txt);
-      u.lang = "he-IL"; u.rate = 0.96; u.pitch = 1.08;
+      if (!bestVoice) loadHeVoice();
+      const clean = String(txt || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ").replace(/\s+/g, " ").trim();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = "he-IL";
+      if (bestVoice) u.voice = bestVoice;
+      u.rate = 0.89; u.pitch = 1.06;
       window.speechSynthesis.speak(u);
     }
 
-    // הרשמה קולית בכניסה
     setTimeout(() => sayHe("ברוך הבא! מה שמך?"), 500);
     document.getElementById("btn-voice-ask").onclick = () => sayHe("ברוך הבא! מה שמך?");
 
@@ -306,8 +332,143 @@
     document.getElementById("btn-save-name").onclick = finishRegister;
     document.getElementById("input-kid-name").addEventListener("keydown", e => { if (e.key === "Enter") finishRegister(); });
 
-    // בחירת חיה
-    document.querySelectorAll(".pet-card").forEach(c => {
+    const MEGA_BANK = {
+      hebrew: [
+        { q: "באיזו אות מתחילה המילה 🦁 אַרְיֵה?", opts: ["א", "ב", "ל", "ש"], ans: "א", sp: "באיזו אות מתחילה המילה אריה?", hint: "הצליל הראשון במילה אַ-רְיֵה הוא אַ — זו האות א'!" },
+        { q: "באיזו אות מתחילה המילה 🏠 בַּיִת?", opts: ["ד", "ב", "כ", "מ"], ans: "ב", sp: "באיזו אות מתחילה המילה בית?", hint: "הצליל הראשון של בַּ-יִת הוא בַּ — זו האות ב'!" },
+        { q: "באיזו אות מתחילה המילה 🐪 גָּמָל?", opts: ["ג", "ז", "ח", "ר"], ans: "ג", sp: "באיזו אות מתחילה המילה גמל?", hint: "הצליל הראשון של גָּ-מָל הוא גָּ — זו האות ג'!" },
+        { q: "באיזו אות מתחילה המילה 🐟 דָּג?", opts: ["ת", "נ", "ד", "פ"], ans: "ד", sp: "באיזו אות מתחילה המילה דג?", hint: "המילה דָּג מתחילה בצליל דָּ — זו האות ד'!" },
+        { q: "באיזו אות מתחילה המילה ⛰️ הַר?", opts: ["ה", "א", "ע", "ח"], ans: "ה", sp: "באיזו אות מתחילה המילה הר?", hint: "המילה הַר מתחילה בצליל הַ — זו האות ה'!" },
+        { q: "באיזו אות מתחילה המילה 🌹 וֶרֶד?", opts: ["ו", "י", "ר", "ז"], ans: "ו", sp: "באיזו אות מתחילה המילה ורד?", hint: "המילה וֶ-רֶד מתחילה בצליל וֶ — זו האות ו'!" },
+        { q: "באיזו אות מתחילה המילה 🦓 זֶבְּרָה?", opts: ["ס", "צ", "ז", "ש"], ans: "ז", sp: "באיזו אות מתחילה המילה זברה?", hint: "המילה זֶ-בְּרָה מתחילה בצליל זֶ — זו האות ז'!" },
+        { q: "באיזו אות מתחילה המילה 🐱 חָתוּל?", opts: ["כ", "ח", "ק", "ת"], ans: "ח", sp: "באיזו אות מתחילה המילה חתול?", hint: "המילה חָ-תוּל מתחילה בצליל חָ — זו האות ח'!" },
+        { q: "באיזו אות מתחילה המילה 🦚 טַוָּס?", opts: ["ת", "ט", "ד", "ל"], ans: "ט", sp: "באיזו אות מתחילה המילה טווס?", hint: "המילה טַ-וָּס מתחילה באות ט'!" },
+        { q: "באיזו אות מתחילה המילה 🦉 יַנְשׁוּף?", opts: ["י", "ו", "נ", "ש"], ans: "י", sp: "באיזו אות מתחילה המילה ינשוף?", hint: "הצליל הראשון של יַ-נְשׁוּף הוא יַ — זו האות י'!" },
+        { q: "באיזו אות מתחילה המילה 🐶 כֶּלֶב?", opts: ["ק", "ג", "כ", "ב"], ans: "כ", sp: "באיזו אות מתחילה המילה כלב?", hint: "המילה כֶּ-לֶב מתחילה בצליל כֶּ — זו האות כ'!" },
+        { q: "באיזו אות מתחילה המילה ❤️ לֵב?", opts: ["ר", "ל", "מ", "נ"], ans: "ל", sp: "באיזו אות מתחילה המילה לב?", hint: "המילה לֵב מתחילה בצליל לֵ — זו האות ל'!" },
+        { q: "באיזו אות מתחילה המילה 👑 מֶלֶךְ?", opts: ["נ", "מ", "ס", "פ"], ans: "מ", sp: "באיזו אות מתחילה המילה מלך?", hint: "המילה מֶ-לֶךְ מתחילה בצליל מֶ — זו האות מ'!" },
+        { q: "באיזו אות מתחילה המילה 🐍 נָחָשׁ?", opts: ["נ", "מ", "ח", "ש"], ans: "נ", sp: "באיזו אות מתחילה המילה נחש?", hint: "המילה נָ-חָשׁ מתחילה בצליל נָ — זו האות נ'!" },
+        { q: "באיזו אות מתחילה המילה 🐴 סוּס?", opts: ["ש", "ז", "ס", "צ"], ans: "ס", sp: "באיזו אות מתחילה המילה סוס?", hint: "המילה סוּס מתחילה באות ס'!" },
+        { q: "באיזו אות מתחילה המילה 🐘 פִּיל?", opts: ["פ", "ב", "מ", "ק"], ans: "פ", sp: "באיזו אות מתחילה המילה פיל?", hint: "המילה פִּיל מתחילה בצליל פִּ — זו האות פ'!" },
+        { q: "באיזו אות מתחילה המילה 🐢 צָב?", opts: ["צ", "ס", "ז", "ש"], ans: "צ", sp: "באיזו אות מתחילה המילה צב?", hint: "המילה צָב מתחילה בצליל צָ — זו האות צ'!" },
+        { q: "באיזו אות מתחילה המילה 🐒 קוֹף?", opts: ["כ", "ק", "ג", "פ"], ans: "ק", sp: "באיזו אות מתחילה המילה קוף?", hint: "המילה קוֹף מתחילה באות ק'!" },
+        { q: "באיזו אות מתחילה המילה 🚂 רַכֶּבֶת?", opts: ["ל", "ר", "ב", "ת"], ans: "ר", sp: "באיזו אות מתחילה המילה רכבת?", hint: "המילה רַ-כֶּ-בֶת מתחילה בצליל רַ — זו האות ר'!" },
+        { q: "באיזו אות מתחילה המילה ☀️ שֶׁמֶשׁ?", opts: ["ס", "ש", "מ", "א"], ans: "ש", sp: "באיזו אות מתחילה המילה שמש?", hint: "המילה שֶׁ-מֶשׁ מתחילה בצליל שֶׁ — זו האות ש'!" },
+        { q: "באיזו אות מתחילה המילה 🍎 תַּפּוּחַ?", opts: ["ט", "ת", "פ", "ח"], ans: "ת", sp: "באיזו אות מתחילה המילה תפוח?", hint: "המילה תַּ-פּוּחַ מתחילה באות ת'!" },
+        { q: "איזו אות חסרה במילה: בַּ_ִת 🏠 ?", opts: ["י", "ו", "נ", "ר"], ans: "י", sp: "איזו אות חסרה במילה בית?", hint: "נגיד לאט: בַּ - יִ - ת. באמצע שומעים י'!" },
+        { q: "איזו מילה מתחרזת עם חָתוּל 🐱 ?", opts: ["שַׁבְּלוּל", "כֶּלֶב", "תַּפּוּחַ", "שֶׁמֶשׁ"], ans: "שַׁבְּלוּל", sp: "איזו מילה מתחרזת עם חתול?", hint: "חָתוּל וְשַׁבְּלוּל מסתיימים באותו צליל — וּל!" }
+      ],
+      logic: [
+        { q: "כמה צלעות יש למשולש 🔺 ?", opts: ["2", "3", "4", "5"], ans: "3", sp: "כמה צלעות יש למשולש?", hint: "למשולש יש 3 צלעות ו-3 פינות חדות." },
+        { q: "כמה צלעות שוות יש לריבוע 🟦 ?", opts: ["3", "4", "5", "6"], ans: "4", sp: "כמה צלעות שוות יש לריבוע?", hint: "לריבוע יש 4 צלעות שוות באורכן!" },
+        { q: "כמה פינות יש לעיגול ⚽ ?", opts: ["0", "1", "2", "4"], ans: "0", sp: "כמה פינות יש לעיגול?", hint: "העיגול חלק לגמרי ואין לו אפילו פינה אחת — 0 פינות!" },
+        { q: "מה יוצא דופן: 🍎 תפוח, 🍌 בננה, 👟 נעל, 🍇 ענבים?", opts: ["תפוח", "בננה", "נעל", "ענבים"], ans: "נעל", sp: "מה יוצא דופן: תפוח, בננה, נעל, או ענבים?", hint: "תפוח, בננה וענבים הם פירות טעימים, אבל נעל נועלים על הרגל!" },
+        { q: "מה יוצא דופן: 🐶 כלב, 🐱 חתול, 🐦 ציפור, 🪑 כיסא?", opts: ["כלב", "חתול", "ציפור", "כיסא"], ans: "כיסא", sp: "מה יוצא דופן: כלב, חתול, ציפור, או כיסא?", hint: "כלב, חתול וציפור הם בעלי חיים, וכיסא הוא רהיט!" },
+        { q: "מה בא אחרי יום שני בשבוע?", opts: ["יום ראשון", "יום שלישי", "יום רביעי", "שבת"], ans: "יום שלישי", sp: "מה בא אחרי יום שני בשבוע?", hint: "נספור את ימי השבוע: ראשון, שני, ואחריו בא יום שלישי!" },
+        { q: "איזו חיה גדולה יותר: 🐘 פיל או 🐭 עכבר?", opts: ["פיל", "עכבר", "אותו גודל", "נמלה"], ans: "פיל", sp: "איזו חיה גדולה יותר, פיל או עכבר?", hint: "הפיל ענקי והעכבר קטנטן — הפיל גדול יותר!" }
+      ]
+    };
+      <script>
+    const appState = {
+      kidName: "", pet: "dog", score: 0, stage: 1, world: "math",
+      food: 80, happy: 85, curQ: null, jumpTime: 0
+    };
+    const usedQuestions = new Set();
+
+    function playClap() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        for (let i = 0; i < 9; i++) {
+          const st = now + i * 0.11;
+          const dur = 0.085;
+          const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let j = 0; j < data.length; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (ctx.sampleRate * 0.024));
+          const src = ctx.createBufferSource(); src.buffer = buf;
+          const flt = ctx.createBiquadFilter(); flt.type = "bandpass"; flt.frequency.value = 1200 + Math.random() * 400;
+          const g = ctx.createGain(); g.gain.setValueAtTime(0.45, st); g.gain.exponentialRampToValueAtTime(0.01, st + dur);
+          src.connect(flt); flt.connect(g); g.connect(ctx.destination); src.start(st);
+        }
+      } catch (e) {}
+    }
+
+    let bestVoice = null;
+    function loadHeVoice() {
+      if (!("speechSynthesis" in window)) return;
+      const vs = window.speechSynthesis.getVoices() || [];
+      const he = vs.filter(v => (v.lang || "").toLowerCase().includes("he"));
+      bestVoice = he.find(v => /google|carmit|hila|female/i.test(v.name)) || he[0] || null;
+    }
+    if ("speechSynthesis" in window) { loadHeVoice(); window.speechSynthesis.onvoiceschanged = loadHeVoice; }
+
+    function sayHe(txt) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      if (!bestVoice) loadHeVoice();
+      const clean = String(txt || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ").replace(/\s+/g, " ").trim();
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = "he-IL";
+      if (bestVoice) u.voice = bestVoice;
+      u.rate = 0.89; u.pitch = 1.06;
+      window.speechSynthesis.speak(u);
+    }
+
+    setTimeout(() => sayHe("ברוך הבא! מה שמך?"), 500);
+    document.getElementById("btn-voice-ask").onclick = () => sayHe("ברוך הבא! מה שמך?");
+
+    function finishRegister() {
+      const val = (document.getElementById("input-kid-name").value || "").trim();
+      if (!val) { sayHe("כתוב קודם את שמך בתיבה!"); return; }
+      appState.kidName = val;
+      document.getElementById("hud-kid-name").innerHTML = `👋 שלום, <b style="color:#4ade80;">${val}</b>`;
+      document.getElementById("welcome-kid-title").textContent = `ברוך הבא, ${val}! בחר חבר למסלול`;
+      document.getElementById("screen-register").style.display = "none";
+      document.getElementById("screen-pets").style.display = "flex";
+      sayHe(`ברוך הבא, ${val}! איזה כיף שהצטרפת אלינו! עכשיו בחר חיה מתוקה שתלווה אותך.`);
+    }
+    document.getElementById("btn-save-name").onclick = finishRegister;
+    document.getElementById("input-kid-name").addEventListener("keydown", e => { if (e.key === "Enter") finishRegister(); });
+
+    const MEGA_BANK = {
+      hebrew: [
+        { q: "באיזו אות מתחילה המילה 🦁 אַרְיֵה?", opts: ["א", "ב", "ל", "ש"], ans: "א", sp: "באיזו אות מתחילה המילה אריה?", hint: "הצליל הראשון במילה אַ-רְיֵה הוא אַ — זו האות א'!" },
+        { q: "באיזו אות מתחילה המילה 🏠 בַּיִת?", opts: ["ד", "ב", "כ", "מ"], ans: "ב", sp: "באיזו אות מתחילה המילה בית?", hint: "הצליל הראשון של בַּ-יִת הוא בַּ — זו האות ב'!" },
+        { q: "באיזו אות מתחילה המילה 🐪 גָּמָל?", opts: ["ג", "ז", "ח", "ר"], ans: "ג", sp: "באיזו אות מתחילה המילה גמל?", hint: "הצליל הראשון של גָּ-מָל הוא גָּ — זו האות ג'!" },
+        { q: "באיזו אות מתחילה המילה 🐟 דָּג?", opts: ["ת", "נ", "ד", "פ"], ans: "ד", sp: "באיזו אות מתחילה המילה דג?", hint: "המילה דָּג מתחילה בצליל דָּ — זו האות ד'!" },
+        { q: "באיזו אות מתחילה המילה ⛰️ הַר?", opts: ["ה", "א", "ע", "ח"], ans: "ה", sp: "באיזו אות מתחילה המילה הר?", hint: "המילה הַר מתחילה בצליל הַ — זו האות ה'!" },
+        { q: "באיזו אות מתחילה המילה 🌹 וֶרֶד?", opts: ["ו", "י", "ר", "ז"], ans: "ו", sp: "באיזו אות מתחילה המילה ורד?", hint: "המילה וֶ-רֶד מתחילה בצליל וֶ — זו האות ו'!" },
+        { q: "באיזו אות מתחילה המילה 🦓 זֶבְּרָה?", opts: ["ס", "צ", "ז", "ש"], ans: "ז", sp: "באיזו אות מתחילה המילה זברה?", hint: "המילה זֶ-בְּרָה מתחילה בצליל זֶ — זו האות ז'!" },
+        { q: "באיזו אות מתחילה המילה 🐱 חָתוּל?", opts: ["כ", "ח", "ק", "ת"], ans: "ח", sp: "באיזו אות מתחילה המילה חתול?", hint: "המילה חָ-תוּל מתחילה בצליל חָ — זו האות ח'!" },
+        { q: "באיזו אות מתחילה המילה 🦚 טַוָּס?", opts: ["ת", "ט", "ד", "ל"], ans: "ט", sp: "באיזו אות מתחילה המילה טווס?", hint: "המילה טַ-וָּס מתחילה באות ט'!" },
+        { q: "באיזו אות מתחילה המילה 🦉 יַנְשׁוּף?", opts: ["י", "ו", "נ", "ש"], ans: "י", sp: "באיזו אות מתחילה המילה ינשוף?", hint: "הצליל הראשון של יַ-נְשׁוּף הוא יַ — זו האות י'!" },
+        { q: "באיזו אות מתחילה המילה 🐶 כֶּלֶב?", opts: ["ק", "ג", "כ", "ב"], ans: "כ", sp: "באיזו אות מתחילה המילה כלב?", hint: "המילה כֶּ-לֶב מתחילה בצליל כֶּ — זו האות כ'!" },
+        { q: "באיזו אות מתחילה המילה ❤️ לֵב?", opts: ["ר", "ל", "מ", "נ"], ans: "ל", sp: "באיזו אות מתחילה המילה לב?", hint: "המילה לֵב מתחילה בצליל לֵ — זו האות ל'!" },
+        { q: "באיזו אות מתחילה המילה 👑 מֶלֶךְ?", opts: ["נ", "מ", "ס", "פ"], ans: "מ", sp: "באיזו אות מתחילה המילה מלך?", hint: "המילה מֶ-לֶךְ מתחילה בצליל מֶ — זו האות מ'!" },
+        { q: "באיזו אות מתחילה המילה 🐍 נָחָשׁ?", opts: ["נ", "מ", "ח", "ש"], ans: "נ", sp: "באיזו אות מתחילה המילה נחש?", hint: "המילה נָ-חָשׁ מתחילה בצליל נָ — זו האות נ'!" },
+        { q: "באיזו אות מתחילה המילה 🐴 סוּס?", opts: ["ש", "ז", "ס", "צ"], ans: "ס", sp: "באיזו אות מתחילה המילה סוס?", hint: "המילה סוּס מתחילה באות ס'!" },
+        { q: "באיזו אות מתחילה המילה 🐘 פִּיל?", opts: ["פ", "ב", "מ", "ק"], ans: "פ", sp: "באיזו אות מתחילה המילה פיל?", hint: "המילה פִּיל מתחילה בצליל פִּ — זו האות פ'!" },
+        { q: "באיזו אות מתחילה המילה 🐢 צָב?", opts: ["צ", "ס", "ז", "ש"], ans: "צ", sp: "באיזו אות מתחילה המילה צב?", hint: "המילה צָב מתחילה בצליל צָ — זו האות צ'!" },
+        { q: "באיזו אות מתחילה המילה 🐒 קוֹף?", opts: ["כ", "ק", "ג", "פ"], ans: "ק", sp: "באיזו אות מתחילה המילה קוף?", hint: "המילה קוֹף מתחילה באות ק'!" },
+        { q: "באיזו אות מתחילה המילה 🚂 רַכֶּבֶת?", opts: ["ל", "ר", "ב", "ת"], ans: "ר", sp: "באיזו אות מתחילה המילה רכבת?", hint: "המילה רַ-כֶּ-בֶת מתחילה בצליל רַ — זו האות ר'!" },
+        { q: "באיזו אות מתחילה המילה ☀️ שֶׁמֶשׁ?", opts: ["ס", "ש", "מ", "א"], ans: "ש", sp: "באיזו אות מתחילה המילה שמש?", hint: "המילה שֶׁ-מֶשׁ מתחילה בצליל שֶׁ — זו האות ש'!" },
+        { q: "באיזו אות מתחילה המילה 🍎 תַּפּוּחַ?", opts: ["ט", "ת", "פ", "ח"], ans: "ת", sp: "באיזו אות מתחילה המילה תפוח?", hint: "המילה תַּ-פּוּחַ מתחילה באות ת'!" },
+        { q: "איזו אות חסרה במילה: בַּ_ִת 🏠 ?", opts: ["י", "ו", "נ", "ר"], ans: "י", sp: "איזו אות חסרה במילה בית?", hint: "נגיד לאט: בַּ - יִ - ת. באמצע שומעים י'!" },
+        { q: "איזו מילה מתחרזת עם חָתוּל 🐱 ?", opts: ["שַׁבְּלוּל", "כֶּלֶב", "תַּפּוּחַ", "שֶׁמֶשׁ"], ans: "שַׁבְּלוּל", sp: "איזו מילה מתחרזת עם חתול?", hint: "חָתוּל וְשַׁבְּלוּל מסתיימים באותו צליל — וּל!" }
+      ],
+      logic: [
+        { q: "כמה צלעות יש למשולש 🔺 ?", opts: ["2", "3", "4", "5"], ans: "3", sp: "כמה צלעות יש למשולש?", hint: "למשולש יש 3 צלעות ו-3 פינות חדות." },
+        { q: "כמה צלעות שוות יש לריבוע 🟦 ?", opts: ["3", "4", "5", "6"], ans: "4", sp: "כמה צלעות שוות יש לריבוע?", hint: "לריבוע יש 4 צלעות שוות באורכן!" },
+        { q: "כמה פינות יש לעיגול ⚽ ?", opts: ["0", "1", "2", "4"], ans: "0", sp: "כמה פינות יש לעיגול?", hint: "העיגול חלק לגמרי ואין לו אפילו פינה אחת — 0 פינות!" },
+        { q: "מה יוצא דופן: 🍎 תפוח, 🍌 בננה, 👟 נעל, 🍇 ענבים?", opts: ["תפוח", "בננה", "נעל", "ענבים"], ans: "נעל", sp: "מה יוצא דופן: תפוח, בננה, נעל, או ענבים?", hint: "תפוח, בננה וענבים הם פירות טעימים, אבל נעל נועלים על הרגל!" },
+        { q: "מה יוצא דופן: 🐶 כלב, 🐱 חתול, 🐦 ציפור, 🪑 כיסא?", opts: ["כלב", "חתול", "ציפור", "כיסא"], ans: "כיסא", sp: "מה יוצא דופן: כלב, חתול, ציפור, או כיסא?", hint: "כלב, חתול וציפור הם בעלי חיים, וכיסא הוא רהיט!" },
+        { q: "מה בא אחרי יום שני בשבוע?", opts: ["יום ראשון", "יום שלישי", "יום רביעי", "שבת"], ans: "יום שלישי", sp: "מה בא אחרי יום שני בשבוע?", hint: "נספור את ימי השבוע: ראשון, שני, ואחריו בא יום שלישי!" },
+        { q: "איזו חיה גדולה יותר: 🐘 פיל או 🐭 עכבר?", opts: ["פיל", "עכבר", "אותו גודל", "נמלה"], ans: "פיל", sp: "איזו חיה גדולה יותר, פיל או עכבר?", hint: "הפיל ענקי והעכבר קטנטן — הפיל גדול יותר!" }
+      ]
+    };
+         document.querySelectorAll(".pet-card").forEach(c => {
       c.onclick = () => {
         document.querySelectorAll(".pet-card").forEach(x => x.classList.remove("selected"));
         c.classList.add("selected");
@@ -323,65 +484,7 @@
       nextQuestion();
     };
 
-    const BANK = {
-      math: [
-        { q: "כמה זה 3 + 2 ?", opts: ["4", "5", "6", "7"], ans: "5", sp: "כמה זה שלוש ועוד שתיים?", hint: "בוא נספור יחד: 3 תפוחים 🍎🍎🍎 ועוד 2 תפוחים 🍎🍎 — ביחד 4, 5! התשובה היא 5." },
-        { q: "כמה זה 8 - 3 ?", opts: ["4", "5", "6", "3"], ans: "5", sp: "כמה זה שמונה פחות שלוש?", hint: "היו 8 בלונים והתפוצצו 3. נספור לאחור: 7, 6, 5! נשארו 5." },
-        { q: "איזה מספר גדול יותר: 9 או 6 ?", opts: ["6", "9", "שווים", "4"], ans: "9", sp: "איזה מספר גדול יותר, תשע או שש?", hint: "בספירה 1 עד 9, המספר 9 מגיע אחרי 6 ולכן 9 גדול יותר!" },
-        { q: "השלימו: 2, 4, 6, __", opts: ["7", "8", "9", "10"], ans: "8", sp: "השלימו את הסדרה: שתיים, ארבע, שש, ומה בא אחר כך?", hint: "קופצים בכל צעד ב-2! אחרי 6 מוסיפים עוד 2 ומגיעים ל-8." },
-        { q: "כמה זה 5 + 5 ?", opts: ["8", "9", "10", "12"], ans: "10", sp: "כמה זה חמש ועוד חמש?", hint: "5 אצבעות ביד אחת ועוד 5 ביד השנייה שווה 10!" }
-      ],
-      hebrew: [
-        { q: "באיזו אות מתחילה המילה 🍎 תפוח?", opts: ["ת", "א", "ב", "ש"], ans: "ת", sp: "באיזו אות מתחילה המילה תפוח?", hint: "הצליל הראשון של תַּ-פּוּחַ הוא תַּ — זו האות ת'!" },
-        { q: "באיזו אות מתחילה המילה 🐶 כלב?", opts: ["ג", "כ", "ל", "מ"], ans: "כ", sp: "באיזו אות מתחילה המילה כלב?", hint: "הצליל הראשון במילה כֶּ-לֶב הוא כֶּ — האות כ'!" },
-        { q: "איזו אות חסרה במילה: שֶׁ_ֶשׁ ☀️ ?", opts: ["מ", "נ", "ל", "ר"], ans: "מ", sp: "איזו אות חסרה במילה שמש?", hint: "נגיד לאט: שֶׁ - מֶ - שׁ. באמצע שומעים את האות מ'!" },
-        { q: "באיזו אות מתחילה המילה 🍌 בננה?", opts: ["ד", "ב", "ה", "פ"], ans: "ב", sp: "באיזו אות מתחילה המילה בננה?", hint: "הצליל הראשון במילה בַּ-נָ-נָה הוא בַּ — זו האות ב'!" }
-      ],
-      logic: [
-        { q: "כמה צלעות יש למשולש 🔺 ?", opts: ["2", "3", "4", "5"], ans: "3", sp: "כמה צלעות יש למשולש?", hint: "המילה מְשֻׁלָּשׁ מגיעה מהמספר שלוש! יש לו 3 צלעות." },
-        { q: "מה יוצא דופן: 🐶 כלב, 🐱 חתול, 🚗 מכונית?", opts: ["כלב", "חתול", "מכונית", "כולם"], ans: "מכונית", sp: "מה יוצא דופן: כלב, חתול, או מכונית?", hint: "כלב וחתול הם בעלי חיים, אבל מכונית היא כלי רכב!" },
-        { q: "איזו צורה דומה לכדורגל ⚽ ?", opts: ["ריבוע", "משולש", "עיגול", "מלבן"], ans: "עיגול", sp: "איזו צורה דומה לכדורגל?", hint: "לכדורגל אין פינות והוא עגול לגמרי — כמו עיגול!" }
-      ]
-    };
-
-    function nextQuestion() {
-      const list = BANK[appState.world] || BANK.math;
-      const item = list[Math.floor(Math.random() * list.length)];
-      appState.curQ = item;
-      const wNames = { math: "אי החשבון", hebrew: "יער האותיות", logic: "כוכב הצורות" };
-      document.getElementById("hud-world-title").textContent = `${wNames[appState.world]} • שלב ${appState.stage}`;
-      document.getElementById("q-text").textContent = item.q;
-      document.getElementById("hint-panel").style.display = "none";
-
-      const grid = document.getElementById("opts-grid");
-      grid.innerHTML = "";
-      item.opts.forEach(o => {
-        const b = document.createElement("button");
-        b.className = "opt-btn"; b.textContent = o;
-        b.onclick = () => verifyAns(o, b);
-        grid.appendChild(b);
-      });
-      sayHe(item.sp);
-    }
-
-    function verifyAns(val, btn) {
-      const hintBox = document.getElementById("hint-panel");
-      if (val === appState.curQ.ans) {
-        btn.style.background = "#16a34a"; btn.style.borderColor = "#fff";
-        appState.score += 10; appState.stage += 1; appState.jumpTime = 1.2;
-        document.getElementById("hud-score").textContent = appState.score;
-        document.getElementById("hud-stage").textContent = appState.stage;
-        hintBox.style.display = "none";
-        sayHe(`כל הכבוד ${appState.kidName}! תשובה מדהימה!`);
-        setTimeout(nextQuestion, 1500);
-      } else {
-        btn.style.background = "#dc2626";
-        hintBox.style.display = "block";
-        hintBox.innerHTML = `💡 <b>לא נורא ${appState.kidName}! בוא נבין יחד:</b><br>${appState.curQ.hint}`;
-        sayHe(`לא נורא ${appState.kidName}, בוא ננסה יחד. ` + appState.curQ.hint);
-      }
-    }
-          document.getElementById("btn-speak-q").onclick = () => { if (appState.curQ) sayHe(appState.curQ.sp); };
+    document.getElementById("btn-speak-q").onclick = () => { if (appState.curQ) sayHe(appState.curQ.sp); };
 
     document.querySelectorAll(".w-btn").forEach(b => {
       b.onclick = () => {
@@ -392,7 +495,6 @@
       };
     });
 
-    // טיפול בחיה המלווה
     setInterval(() => {
       if (document.getElementById("screen-pets").style.display !== "none" || document.getElementById("screen-register").style.display !== "none") return;
       appState.food = Math.max(10, appState.food - 4);
@@ -426,7 +528,6 @@
       sayHe(`איזה כיף! אני אוהב אותך ${appState.kidName}!`);
     };
 
-    // מורה פרטי וירטואלי
     const LESSONS = {
       math: [
         { t: "שיעור 1: חיבור עם תפוחים 🍎", v: "🍎🍎🍎 + 🍎🍎 = 5", d: "שמים 3 תפוחים ועוד 2 תפוחים, וסופרים את כולם יחד: 1, 2, 3, 4, 5!", s: "בוא נלמד לחבר שלוש ועוד שתיים! נספור יחד: אחת, שתיים, שלוש, ארבע, חמש!" },
@@ -462,7 +563,6 @@
     document.getElementById("t-replay").onclick = showLesson;
     document.getElementById("t-next").onclick = () => { tIdx++; showLesson(); };
 
-    // עולם המשחקים (3 משחקים מלאים)
     document.getElementById("open-games").onclick = () => { document.getElementById("modal-games").style.display = "block"; playBalloons(); };
     document.getElementById("close-games").onclick = () => document.getElementById("modal-games").style.display = "none";
     document.getElementById("open-guide").onclick = () => { document.getElementById("modal-guide").style.display = "block"; sayHe("ברוכים הבאים להדרכה!"); };
@@ -476,12 +576,12 @@
       let arr = [target];
       while (arr.length < 5) { const r = Math.floor(Math.random() * 10) + 1; if (!arr.includes(r)) arr.push(r); }
       arr.sort(() => Math.random() - 0.5);
-      box.innerHTML = `<div style="font-size:17px;font-weight:900;color:#fde047;margin-bottom:8px;">פוצצו את הבלון עם המספר: <span style="font-size:24px;">${target}</span></div>` +
+      box.innerHTML = `<div style="font-size:18px;font-weight:900;color:#fde047;margin-bottom:8px;">פוצצו את הבלון עם המספר: <span style="font-size:26px;">${target}</span></div>` +
         arr.map((n, i) => `<button class="balloon" style="background:${cols[i]};" onclick="popBal(${n},${target})">${n}</button>`).join("");
       sayHe("פוצצו את הבלון עם המספר " + target);
     }
     window.popBal = (n, t) => {
-      if (n === t) { appState.score += 10; document.getElementById("hud-score").textContent = appState.score; sayHe("בום! כל הכבוד!"); playBalloons(); }
+      if (n === t) { playClap(); appState.score += 10; document.getElementById("hud-score").textContent = appState.score; sayHe("בום! כל הכבוד!"); playBalloons(); }
       else { sayHe("זה " + n + ", חפשו את " + t); }
     };
     document.getElementById("g-balloons").onclick = playBalloons;
@@ -489,9 +589,9 @@
     document.getElementById("g-apples").onclick = () => {
       const box = document.getElementById("games-stage");
       const cnt = Math.floor(Math.random() * 7) + 2;
-      box.innerHTML = `<div style="font-size:17px;font-weight:900;color:#4ade80;">כמה תפוחים יש?</div><div style="font-size:30px;margin:10px 0;">${"🍎 ".repeat(cnt)}</div>` +
+      box.innerHTML = `<div style="font-size:18px;font-weight:900;color:#4ade80;">כמה תפוחים יש?</div><div style="font-size:32px;margin:10px 0;">${"🍎 ".repeat(cnt)}</div>` +
         [cnt - 1, cnt, cnt + 1].sort(() => Math.random() - 0.5).map(o =>
-          `<button class="opt-btn" style="margin:4px;min-width:60px;" onclick="if(${o}===${cnt}){appState.score+=10;document.getElementById('hud-score').textContent=appState.score;sayHe('מעולה! ספרת נכון!');document.getElementById('g-apples').click();}else{sayHe('נספור שוב לאט!');}">${o}</button>`
+          `<button class="opt-btn" style="margin:4px;min-width:65px;" onclick="if(${o}===${cnt}){playClap();appState.score+=10;document.getElementById('hud-score').textContent=appState.score;sayHe('מעולה! ספרת נכון!');document.getElementById('g-apples').click();}else{sayHe('נספור שוב לאט!');}">${o}</button>`
         ).join("");
       sayHe("כמה תפוחים יש?");
     };
@@ -500,23 +600,24 @@
       const box = document.getElementById("games-stage");
       const pairs = ["🐶", "🐱", "🍎", "⭐"];
       const deck = [...pairs, ...pairs].sort(() => Math.random() - 0.5);
-      let open = [];
-      box.innerHTML = `<div style="font-size:16px;font-weight:900;color:#c4b5fd;">מצאו את הזוגות הזהים!</div><div class="mem-grid" id="mem-grid"></div>`;
+      let openCards = [];
+      box.innerHTML = `<div style="font-size:17px;font-weight:900;color:#c4b5fd;">מצאו את הזוגות הזהים!</div><div class="mem-grid" id="mem-grid"></div>`;
       const mg = document.getElementById("mem-grid");
-      deck.forEach((sym, i) => {
+      deck.forEach(sym => {
         const b = document.createElement("button");
         b.className = "mem-card"; b.textContent = "❓";
         b.onclick = () => {
-          if (b.dataset.done || open.length === 2 || open.includes(b)) return;
-          b.textContent = sym; open.push(b);
-          if (open.length === 2) {
-            if (open[0].textContent === open[1].textContent) {
-              open[0].dataset.done = open[1].dataset.done = "1";
-              open[0].style.background = open[1].style.background = "#16a34a";
+          if (b.dataset.done || openCards.length === 2 || openCards.includes(b)) return;
+          b.textContent = sym; openCards.push(b);
+          if (openCards.length === 2) {
+            if (openCards[0].textContent === openCards[1].textContent) {
+              playClap();
+              openCards[0].dataset.done = "1"; openCards[1].dataset.done = "1";
+              openCards[0].style.background = "#16a34a"; openCards[1].style.background = "#16a34a";
               appState.score += 10; document.getElementById("hud-score").textContent = appState.score;
-              sayHe("יופי! מצאת זוג!"); open = [];
+              sayHe("יופי! מצאת זוג!"); openCards = [];
             } else {
-              setTimeout(() => { open[0].textContent = open[1].textContent = "❓"; open = []; }, 700);
+              setTimeout(() => { openCards[0].textContent = "❓"; openCards[1].textContent = "❓"; openCards = []; }, 700);
             }
           }
         };
@@ -525,7 +626,6 @@
       sayHe("משחק הזיכרון! מצאו את הזוגות הזהים.");
     };
   </script>
-
     <script>
     (function load3D() {
       const s = document.createElement("script");
