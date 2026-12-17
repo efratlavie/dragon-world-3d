@@ -2815,6 +2815,115 @@
   setTimeout(window.nextQuestion, 300);
 })();
 </script>
+
+  <!-- === FIX DUPLICATE OPTIONS & PERFECT ISRAELI HEBREW TTS === -->
+<script>
+(function fixDuplicateAnswersAndHebrewVoice() {
+  // 1. מנוע קריינות עברית תקין ונקי (ללא בלבול באותיות, ניקוד ושמות)
+  const HE_LETTERS_SPOKEN = {
+    "א": "אלף", "ב": "בית", "ג": "גימל", "ד": "דלת", "ה": "הא",
+    "ו": "וו", "ז": "זין", "ח": "חית", "ט": "טית", "י": "יוד",
+    "כ": "כף", "ך": "כף סופית", "ל": "למד", "מ": "מם", "ם": "מם סופית",
+    "נ": "נון", "ן": "נון סופית", "ס": "סמך", "ע": "עין", "פ": "פא",
+    "ף": "פא סופית", "צ": "צדי", "ץ": "צדי סופית", "ק": "קוף",
+    "ר": "ריש", "ש": "שין", "ת": "תו"
+  };
+
+  function toCleanIsraeliHebrew(raw) {
+    let t = String(raw || "");
+    // הסרת אימוג'ים
+    t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ");
+    // הסרת סימני ניקוד מהטקסט שנשלח לקריין (כדי שלא ישבש מילים בעברית)
+    t = t.replace(/[\u0591-\u05C7]/g, "");
+    // תיקון הגיית שמות ואותיות בודדות
+    t = t.replace(/נווה/g, "נָוֶוה");
+    t = t.replace(/(^|\s)([א-ת])'(?=\s|$|[.,!?])/g, (_, sp, ch) => sp + (HE_LETTERS_SPOKEN[ch] || ch));
+    t = t.replace(/(האות|באות|על)\s+([א-ת])(?=\s|$|[.,!?])/g, (_, p, ch) => p + " " + (HE_LETTERS_SPOKEN[ch] || ch));
+    return t.replace(/\s+/g, " ").trim();
+  }
+
+  let cachedHeVoice = null;
+  function pickHebrewVoice() {
+    if (!("speechSynthesis" in window)) return;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const heVoices = voices.filter(v => (v.lang || "").toLowerCase().includes("he"));
+    cachedHeVoice =
+      heVoices.find(v => /google/i.test(v.name)) ||
+      heVoices.find(v => /carmit|hila|asaf|female/i.test(v.name)) ||
+      heVoices[0] || null;
+  }
+
+  if ("speechSynthesis" in window) {
+    pickHebrewVoice();
+    window.speechSynthesis.onvoiceschanged = pickHebrewVoice;
+  }
+
+  window.sayHe = function(text) {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.resume();
+      window.speechSynthesis.cancel();
+      if (!cachedHeVoice) pickHebrewVoice();
+
+      const cleanText = toCleanIsraeliHebrew(text);
+      if (!cleanText) return;
+
+      const u = new SpeechSynthesisUtterance(cleanText);
+      u.lang = "he-IL";
+      if (cachedHeVoice) u.voice = cachedHeVoice;
+      u.rate = 0.86;
+      u.pitch = 1.03;
+      u.volume = 1.0;
+
+      window._currentSpeechObj = u;
+      window.speechSynthesis.speak(u);
+    } catch (err) {}
+  };
+
+  // חיבור מיידי של כפתור "הקרא לי שוב" לקריין המתוקן
+  const speakAgain = document.getElementById("btn-speak-q");
+  if (speakAgain) {
+    speakAgain.onclick = function() {
+      const qEl = document.getElementById("q-text");
+      const msg = (window.gameProgress && window.gameProgress.currentSpeech) || (qEl ? qEl.textContent : "");
+      window.sayHe(msg);
+    };
+  }
+
+  // 2. פונקציה שמייצרת תמיד 4 תשובות שונות לחלוטין (ללא כפילויות לעולם!)
+  function make4UniqueOptions(correctVal, minVal, maxVal) {
+    const correctStr = String(correctVal);
+    const pool = new Set([correctStr]);
+    const candidates = [];
+    for (let n = minVal; n <= maxVal; n++) {
+      if (String(n) !== correctStr) candidates.push(String(n));
+    }
+    candidates.sort(() => Math.random() - 0.5);
+    for (const c of candidates) {
+      if (pool.size < 4) pool.add(c);
+    }
+    return Array.from(pool).sort(() => Math.random() - 0.5);
+  }
+
+  // עטיפת מחולל החשבון כדי להבטיח 0 כפילויות בתשובות
+  const origBuildMath = window._buildG1MathItem;
+  if (typeof origBuildMath === "function") {
+    window._buildG1MathItem = function(stage) {
+      const item = origBuildMath(stage);
+      const ansNum = Number(item.ans);
+      const maxRange = Math.max(6, ansNum + 4);
+      item.opts = make4UniqueOptions(ansNum, 1, maxRange);
+      return item;
+    };
+  }
+
+  // רענון מיידי של השאלה שעל המסך כדי להעלים כפילויות כבר עכשיו
+  if (typeof window.nextQuestion === "function") {
+    setTimeout(window.nextQuestion, 150);
+  }
+})();
+</script>
+  
   
   
 
