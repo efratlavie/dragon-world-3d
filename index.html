@@ -8,50 +8,49 @@
   <title>עולם כיתה א' 3D - לומדים, משחקים ומטפלים בחיות!</title>
   <link rel="stylesheet" href="https://googleapis.com" />
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: 'Rubik', Arial, sans-serif; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: 'David Libre', 'David', serif; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #090d16; color: #fff; }
     #scene-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
     .full-overlay {
       position: fixed; inset: 0; z-index: 120;
       background: radial-gradient(circle at top, #0369a1, #090d16);
-      display: flex; align-items: center; justify-content: center; padding: 14px;
+      display: flex; align-items: center; justify-content: center; padding: 12px;
     }
     .hero-card {
-      background: rgba(15, 23, 42, 0.96); border: 3px solid #facc15; border-radius: 28px;
-      padding: 22px 18px; max-width: 480px; width: 100%; text-align: center;
+      background: rgba(15, 23, 42, 0.97); border: 3px solid #facc15; border-radius: 26px;
+      padding: 20px 16px; max-width: 480px; width: 100%; text-align: center;
       box-shadow: 0 18px 45px rgba(0,0,0,0.9);
     }
     .name-input {
-      width: 100%; padding: 14px; margin: 14px 0; border-radius: 16px;
+      width: 100%; padding: 14px; margin: 12px 0; border-radius: 16px;
       border: 2.5px solid #38bdf8; background: #1e293b; color: #fde047;
-      font-size: 23px; font-weight: 900; text-align: center; outline: none;
+      font-size: 26px; font-weight: 700; text-align: center; outline: none;
       user-select: text; -webkit-user-select: text;
     }
-    .pet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+    .pet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
     .pet-card {
-      background: #1e293b; border: 2.5px solid #475569; border-radius: 18px; padding: 12px 6px;
-      cursor: pointer; transition: 0.15s;
+      background: #1e293b; border: 2.5px solid #475569; border-radius: 18px; padding: 10px 4px; cursor: pointer;
     }
-    .pet-card.selected { border-color: #facc15; background: #1e3a8a; transform: scale(1.04); }
+    .pet-card.selected { border-color: #facc15; background: #1e3a8a; transform: scale(1.03); }
     .big-green-btn {
       width: 100%; background: linear-gradient(180deg, #4ade80, #16a34a); color: #052e16;
-      border: 2px solid #fff; border-radius: 999px; padding: 13px; font-size: 18px; font-weight: 900;
+      border: 2px solid #fff; border-radius: 999px; padding: 13px; font-size: 22px; font-weight: 700;
       cursor: pointer; box-shadow: 0 5px 0 #14532d;
     }
         .top-hud {
-      position: fixed; top: 8px; right: 8px; left: 8px; z-index: 30;
-      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; pointer-events: none;
+      position: fixed; top: 6px; right: 6px; left: 6px; z-index: 30;
+      display: flex; flex-wrap: wrap; gap: 5px; align-items: center; justify-content: space-between; pointer-events: none;
     }
     .status-pill {
-      pointer-events: auto; background: rgba(15, 23, 42, 0.92); border: 2px solid #facc15;
-      border-radius: 999px; padding: 6px 14px; font-weight: 900; font-size: 14px;
-      display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.65);
+      pointer-events: auto; background: rgba(15, 23, 42, 0.94); border: 2px solid #facc15;
+      border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 16px;
+      display: flex; align-items: center; gap: 6px;
     }
-    .nav-pills { pointer-events: auto; display: flex; gap: 5px; flex-wrap: wrap; }
+    .nav-pills { pointer-events: auto; display: flex; gap: 4px; flex-wrap: wrap; }
     .nav-btn {
-      border: 2px solid #fff; border-radius: 999px; padding: 7px 12px;
-      font-weight: 900; font-size: 13px; cursor: pointer; color: #fff;
+      border: 2px solid #fff; border-radius: 999px; padding: 6px 11px;
+      font-weight: 700; font-size: 15px; cursor: pointer; color: #fff;
       background: linear-gradient(180deg, #38bdf8, #0284c7);
     }
     .nav-btn.tutor { background: linear-gradient(180deg, #a78bfa, #7c3aed); }
@@ -59,83 +58,97 @@
     .nav-btn.guide { background: linear-gradient(180deg, #fde047, #d97706); color: #111; }
 
     .mid-panels {
-      position: fixed; top: 58px; right: 8px; left: 8px; z-index: 26;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none;
+      position: fixed; top: 54px; right: 6px; left: 6px; z-index: 26;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; pointer-events: none;
     }
-    .worlds-col { pointer-events: auto; display: flex; flex-direction: column; gap: 6px; max-width: 48%; }
+    .worlds-col { pointer-events: auto; display: flex; flex-direction: column; gap: 5px; max-width: 47%; }
     .w-btn {
-      background: rgba(15, 23, 42, 0.92); border: 2px solid #facc15; color: #fef08a;
-      border-radius: 14px; padding: 9px 12px; font-weight: 900; font-size: 13.5px; cursor: pointer; text-align: right;
+      background: rgba(15, 23, 42, 0.94); border: 2px solid #facc15; color: #fef08a;
+      border-radius: 13px; padding: 8px 10px; font-weight: 700; font-size: 16px; cursor: pointer; text-align: right;
     }
     .w-btn.active { background: linear-gradient(90deg, #f59e0b, #d97706); color: #111; border-color: #fff; }
 
     .pet-box {
-      pointer-events: auto; width: 182px; max-width: 48%;
-      background: rgba(15, 23, 42, 0.92); border: 2px solid #38bdf8; border-radius: 16px; padding: 9px 11px;
+      pointer-events: auto; width: 185px; max-width: 50%;
+      background: rgba(15, 23, 42, 0.94); border: 2px solid #38bdf8; border-radius: 15px; padding: 7px 9px;
     }
     .cry-alert {
       display: none; background: #fee2e2; color: #991b1b; border: 1.5px solid #ef4444;
-      border-radius: 10px; padding: 5px 6px; font-size: 11.5px; font-weight: 900; text-align: center; margin-bottom: 5px;
+      border-radius: 9px; padding: 4px; font-size: 13.5px; font-weight: 700; text-align: center; margin-bottom: 4px;
     }
-    .bar-track { width: 100%; height: 8px; background: #1e293b; border-radius: 99px; margin: 2px 0 6px 0; overflow: hidden; }
+    .bar-track { width: 100%; height: 7px; background: #1e293b; border-radius: 99px; margin: 2px 0 5px 0; overflow: hidden; }
     .bar-val { height: 100%; border-radius: 99px; transition: width 0.3s; }
-    .care-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 5px; }
+    .care-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; margin-top: 4px; }
     .c-btn {
       background: #1e293b; border: 1.5px solid #38bdf8; color: #fff; border-radius: 8px;
-      padding: 6px 2px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+      padding: 5px 2px; font-size: 13.5px; font-weight: 700; cursor: pointer;
     }
 
     .task-dock {
-      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 32;
-      width: min(620px, 96vw); background: linear-gradient(165deg, #1e1b4b 0%, #0f172a 100%);
-      border: 3.5px solid #facc15; border-radius: 26px; padding: 15px 16px;
-      box-shadow: 0 12px 35px rgba(0,0,0,0.9);
+      position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 32;
+      width: min(620px, 97vw); background: linear-gradient(165deg, #1e1b4b 0%, #0f172a 100%);
+      border: 3px solid #facc15; border-radius: 24px; padding: 12px 14px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.92);
     }
-    .q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .trail-bar-wrap {
+      background: rgba(15, 23, 42, 0.92); border: 1.5px solid #38bdf8; border-radius: 14px;
+      padding: 5px 8px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 5px;
+    }
+    .trail-steps { display: flex; align-items: center; justify-content: space-between; flex: 1; gap: 3px; }
+    .t-node {
+      width: 28px; height: 28px; border-radius: 50%; background: #1e293b; border: 2px solid #64748b;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700;
+    }
+    .t-node.done { background: #16a34a; border-color: #fde047; }
+    .t-node.current { background: #f59e0b; border-color: #fff; transform: scale(1.18); }
+    .prizes-shelf-btn {
+      background: linear-gradient(180deg, #fde047, #d97706); color: #111; border: 1.5px solid #fff;
+      border-radius: 999px; padding: 4px 9px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+    .q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
     .voice-btn {
       background: linear-gradient(180deg, #38bdf8, #0284c7); color: #fff; border: 2px solid #fff;
-      border-radius: 999px; padding: 6px 13px; font-weight: 900; font-size: 13.5px; cursor: pointer;
+      border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: 15px; cursor: pointer;
     }
-    .q-title { font-size: 24px; font-weight: 900; text-align: center; color: #ffffff; margin: 8px 0 13px 0; line-height: 1.35; }
+    .q-title { font-size: 28px; font-weight: 700; text-align: center; color: #ffffff; margin: 6px 0 11px 0; line-height: 1.35; }
     .math-ltr {
       direction: ltr; unicode-bidi: isolate; display: inline-block;
       background: linear-gradient(180deg, #f59e0b, #b45309); color: #ffffff;
-      border: 2px solid #fde047; padding: 2px 13px; border-radius: 14px; margin: 0 5px; font-size: 26px;
+      border: 2px solid #fde047; padding: 2px 12px; border-radius: 12px; margin: 0 4px; font-size: 29px;
     }
-    .opts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .opts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .opt-btn {
       background: linear-gradient(180deg, #2563eb 0%, #1e3a8a 100%); border: 2.5px solid #93c5fd;
-      color: #fff; border-radius: 18px; padding: 13px 8px; font-size: 22px; font-weight: 900;
-      cursor: pointer; box-shadow: 0 5px 0 #172554;
+      color: #fff; border-radius: 16px; padding: 12px 6px; font-size: 25px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 0 #172554;
     }
     .hint-panel {
-      display: none; margin-top: 10px; background: rgba(250, 204, 21, 0.22); border: 2.5px solid #fde047;
-      border-radius: 14px; padding: 10px 12px; color: #ffffff; font-size: 16px; font-weight: 800; line-height: 1.5;
+      display: none; margin-top: 8px; background: rgba(250, 204, 21, 0.22); border: 2px solid #fde047;
+      border-radius: 12px; padding: 9px 11px; color: #ffffff; font-size: 19px; font-weight: 700; line-height: 1.45;
     }
-
     .modal-bg {
       display: none; position: fixed; inset: 0; z-index: 95;
-      background: rgba(0,0,0,0.88); backdrop-filter: blur(5px); padding: 12px; overflow-y: auto;
+      background: rgba(0,0,0,0.9); backdrop-filter: blur(5px); padding: 10px; overflow-y: auto;
     }
     .modal-box {
-      max-width: 550px; margin: 12px auto; background: #0f172a; border: 3px solid #f472b6;
-      border-radius: 24px; padding: 16px;
+      max-width: 560px; margin: 10px auto; background: #0f172a; border: 3px solid #f472b6;
+      border-radius: 24px; padding: 15px;
     }
-    .cats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 10px 0; }
+    .cats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin: 10px 0; }
     .cat-tab {
       background: #1e293b; border: 2px solid #64748b; color: #e2e8f0;
-      border-radius: 12px; padding: 10px 6px; font-weight: 900; font-size: 14px; cursor: pointer;
+      border-radius: 12px; padding: 10px 5px; font-weight: 700; font-size: 16px; cursor: pointer;
     }
     .cat-tab.active { background: linear-gradient(180deg, #fde047, #d97706); color: #111; border-color: #fff; }
-    .play-box { background: #1e293b; border-radius: 16px; padding: 14px; margin-top: 8px; min-height: 200px; text-align: center; }
+    .play-box { background: #1e293b; border-radius: 16px; padding: 13px; margin-top: 8px; min-height: 200px; text-align: center; }
     .balloon {
-      display: inline-flex; align-items: center; justify-content: center; width: 66px; height: 76px;
-      border-radius: 50%; margin: 5px; font-size: 21px; font-weight: 900; color: #fff; border: 2px solid #fff; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 74px;
+      border-radius: 50%; margin: 5px; font-size: 24px; font-weight: 700; color: #fff; border: 2px solid #fff; cursor: pointer;
     }
     .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
     .mem-card {
-      background: #0284c7; border: 2px solid #fff; border-radius: 12px; height: 60px;
-      font-size: 22px; font-weight: 900; color: #fff; cursor: pointer;
+      background: #0284c7; border: 2px solid #fff; border-radius: 12px; height: 58px;
+      font-size: 24px; font-weight: 700; color: #fff; cursor: pointer;
     }
   </style>
 </head>
@@ -143,95 +156,98 @@
   <div class="full-overlay" id="screen-register">
     <div class="hero-card">
       <div style="font-size:48px;">👋🌟</div>
-      <div style="font-size:26px;font-weight:900;color:#facc15;">ברוך הבא! מה שמך?</div>
-      <div style="font-size:15.5px;color:#e2e8f0;margin-top:6px;">כתבו כאן את השם שלכם כדי שנוכל לברך אתכם ולהתחיל:</div>
-      <input type="text" id="input-kid-name" class="name-input" placeholder="הקלידו כאן את השם..." autocomplete="off" />
+      <div style="font-size:30px;font-weight:700;color:#facc15;">בָּרוּךְ הַבָּא! מָה שִׁמְךָ?</div>
+      <div style="font-size:18px;color:#e2e8f0;margin-top:6px;">כִּתְבוּ כָּאן אֶת הַשֵּׁם שֶׁלָּכֶם כְּדֵי שֶׁנּוּכַל לְבָרֵךְ אֶתְכֶם וּלְהַתְחִיל:</div>
+      <input type="text" id="input-kid-name" class="name-input" placeholder="הַקְלִידוּ כָּאן אֶת הַשֵּׁם..." autocomplete="off" />
       <div style="display:flex;gap:8px;">
-        <button type="button" id="btn-voice-ask" style="background:#38bdf8;color:#0f172a;border:none;border-radius:999px;padding:0 16px;font-weight:900;font-size:20px;cursor:pointer;">🔊</button>
-        <button type="button" id="btn-save-name" class="big-green-btn" style="background:linear-gradient(180deg,#fde047,#d97706);color:#111;box-shadow:0 5px 0 #78350f;">✨ המשך</button>
+        <button type="button" id="btn-voice-ask" style="background:#38bdf8;color:#0f172a;border:none;border-radius:999px;padding:0 16px;font-weight:700;font-size:22px;cursor:pointer;">🔊</button>
+        <button type="button" id="btn-save-name" class="big-green-btn" style="background:linear-gradient(180deg,#fde047,#d97706);color:#111;box-shadow:0 5px 0 #78350f;">✨ הַמְשֵׁךְ</button>
       </div>
     </div>
   </div>
 
   <div class="full-overlay" id="screen-pets" style="display:none;z-index:110;">
     <div class="hero-card">
-      <div style="font-size:23px;font-weight:900;color:#facc15;" id="welcome-kid-title">ברוך הבא! בחר חבר למסלול</div>
-      <div style="font-size:14.5px;color:#cbd5e1;margin-top:4px;">החיה תלווה אותך, תקפוץ שתצליח ותבקש אוכל ומים בין לבין:</div>
+      <div style="font-size:26px;font-weight:700;color:#facc15;" id="welcome-kid-title">בָּרוּךְ הַבָּא! בְּחַר חָבֵר לַמַּסְלוּל</div>
+      <div style="font-size:17px;color:#cbd5e1;margin-top:4px;">הַחַיָּה תְּלַוֶּה אוֹתְךָ וּתְבַקֵּשׁ אֹכֶל וּמַיִם בֵּין לְבֵין:</div>
       <div class="pet-grid">
-        <div class="pet-card selected" data-pet="dog"><div style="font-size:40px;">🐶</div><div style="font-weight:900;font-size:14px;">שוקו הכלבלב</div></div>
-        <div class="pet-card" data-pet="cat"><div style="font-size:40px;">🐱</div><div style="font-weight:900;font-size:14px;">מיצי החתלתול</div></div>
-        <div class="pet-card" data-pet="bunny"><div style="font-size:40px;">🐰</div><div style="font-weight:900;font-size:14px;">שלג הארנבון</div></div>
+        <div class="pet-card selected" data-pet="dog"><div style="font-size:40px;">🐶</div><div style="font-weight:700;font-size:16px;">שׁוֹקוֹ הַכְּלַבְלַב</div></div>
+        <div class="pet-card" data-pet="cat"><div style="font-size:40px;">🐱</div><div style="font-weight:700;font-size:16px;">מִיצִי הַחֲתַלְתּוּל</div></div>
+        <div class="pet-card" data-pet="bunny"><div style="font-size:40px;">🐰</div><div style="font-weight:700;font-size:16px;">שֶׁלֶג הָאַרְנָבוֹן</div></div>
       </div>
-      <button class="big-green-btn" id="btn-enter-world">🚀 יוצאים להרפתקה!</button>
+      <button class="big-green-btn" id="btn-enter-world">🚀 יוֹצְאִים לְהַרְפַּתְקָה!</button>
     </div>
   </div>
 
   <div class="top-hud">
     <div class="status-pill">
-      <span id="hud-kid-name">👋 שלום</span>
+      <span id="hud-kid-name">👋 שָׁלוֹם</span>
       <span>|</span>
       <span>⭐ <b id="hud-score" style="color:#facc15;">0</b></span>
       <span>|</span>
-      <span>🏆 שלב <b id="hud-stage" style="color:#4ade80;">1</b></span>
+      <span>🏆 שָׁלָב <b id="hud-stage" style="color:#4ade80;">1</b></span>
     </div>
     <div class="nav-pills">
-      <button class="nav-btn tutor" id="open-tutor">👩‍🏫 מורה פרטי</button>
-      <button class="nav-btn games" id="open-games">🎮 משחקים</button>
-      <button class="nav-btn guide" id="open-guide">📖 הדרכה</button>
-      <button class="nav-btn" id="install-phone">📲 לנייד</button>
+      <button class="nav-btn tutor" id="open-tutor">👩‍🏫 מוֹרֶה פְּרָטִי</button>
+      <button class="nav-btn games" id="open-games">🎮 מִשְׂחָקִים</button>
+      <button class="nav-btn guide" id="open-guide">📖 הַדְרָכָה</button>
+      <button class="nav-btn" id="install-phone">📲 לַנַּיָּד</button>
     </div>
   </div>
 
   <div class="mid-panels">
     <div class="worlds-col">
-      <button class="w-btn active" data-world="math">🔢 אי החשבון</button>
-      <button class="w-btn" data-world="hebrew">🔤 יער האותיות</button>
-      <button class="w-btn" data-world="logic">🔷 כוכב הצורות</button>
+      <button class="w-btn active" data-world="math">🔢 אִי הַחֶשְׁבּוֹן</button>
+      <button class="w-btn" data-world="hebrew">🔤 יַעַר הָאוֹתִיּוֹת</button>
+      <button class="w-btn" data-world="logic">🔷 כּוֹכַב הַצּוּרוֹת</button>
     </div>
-
     <div class="pet-box">
-      <div style="font-weight:900;font-size:13.5px;color:#38bdf8;margin-bottom:3px;" id="hud-pet-name">🐶 שוקו</div>
-      <div class="cry-alert" id="pet-cry">😢 אני רעב וצמא!</div>
-      <div style="font-size:11px;">🍎 שובע</div>
+      <div style="font-weight:700;font-size:15px;color:#38bdf8;margin-bottom:2px;" id="hud-pet-name">🐶 שׁוֹקוֹ</div>
+      <div class="cry-alert" id="pet-cry">😢 אֲנִי רָעֵב וְצָמֵא!</div>
+      <div style="font-size:13px;">🍎 שֹׂבַע</div>
       <div class="bar-track"><div id="bar-food" class="bar-val" style="width:80%;background:#4ade80;"></div></div>
-      <div style="font-size:11px;">💧 שמחה</div>
+      <div style="font-size:13px;">💧 שִׂמְחָה</div>
       <div class="bar-track"><div id="bar-happy" class="bar-val" style="width:85%;background:#38bdf8;"></div></div>
       <div class="care-row">
-        <button class="c-btn" id="do-feed">🍎 אוכל</button>
-        <button class="c-btn" id="do-water">💧 מים</button>
-        <button class="c-btn" id="do-pet">❤️ ליטוף</button>
+        <button class="c-btn" id="do-feed">🍎 אֹכֶל</button>
+        <button class="c-btn" id="do-water">💧 מַיִם</button>
+        <button class="c-btn" id="do-pet">❤️ לִטּוּף</button>
       </div>
     </div>
   </div>
 
   <div class="task-dock">
-    <div class="q-top">
-      <span style="font-size:14px;color:#fde047;font-weight:900;" id="hud-world-title">אי החשבון • שלב 1</span>
-      <button class="voice-btn" id="btn-speak-q">🔊 הקרא לי שוב</button>
+    <div class="trail-bar-wrap">
+      <div class="trail-steps" id="trail-steps"></div>
+      <button type="button" class="prizes-shelf-btn" id="btn-show-prizes">🏆 פְּרָסִים (<span id="prize-cnt">0</span>)</button>
     </div>
-    <div class="q-title" id="q-text">טוען תרגיל...</div>
+    <div class="q-top">
+      <span style="font-size:16px;color:#fde047;font-weight:700;" id="hud-world-title">אִי הַחֶשְׁבּוֹן • שָׁלָב 1</span>
+      <button class="voice-btn" id="btn-speak-q">🔊 הַקְרֵא לִי שׁוּב</button>
+    </div>
+    <div class="q-title" id="q-text">טוֹעֵן תַּרְגִּיל...</div>
     <div class="opts-grid" id="opts-grid"></div>
     <div class="hint-panel" id="hint-panel"></div>
   </div>
     <div class="modal-bg" id="modal-tutor">
     <div class="modal-box" style="border-color:#a78bfa;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:20px;font-weight:900;color:#c4b5fd;">👩‍🏫 מורה פרטי בעברית (לפי קטגוריות)</span>
-        <button id="close-tutor" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer;">✕</button>
+        <span style="font-size:22px;font-weight:700;color:#c4b5fd;">👩‍🏫 מוֹרֶה פְּרָטִי (20 שִׁעוּרִים לְכָל קָטֵגוֹרְיָה)</span>
+        <button id="close-tutor" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-weight:700;font-size:18px;cursor:pointer;">✕</button>
       </div>
       <div class="cats-grid">
-        <button class="cat-tab active" data-tcat="math">➕ חשבון וספירה</button>
-        <button class="cat-tab" data-tcat="letters">🔤 אותיות וצלילים</button>
-        <button class="cat-tab" data-tcat="reading">📖 קריאה ראשונה</button>
-        <button class="cat-tab" data-tcat="shapes">🔷 צורות והיגיון</button>
+        <button class="cat-tab active" data-tcat="math">➕ חֶשְׁבּוֹן וּסְפִירָה</button>
+        <button class="cat-tab" data-tcat="letters">🔤 אוֹתִיּוֹת וּצְלִילִים</button>
+        <button class="cat-tab" data-tcat="reading">📖 קְרִיאָה רִאשׁוֹנָה</button>
+        <button class="cat-tab" data-tcat="shapes">🔷 צוּרוֹת וְהִגָּיוֹן</button>
       </div>
       <div class="play-box" style="text-align:right;">
-        <div id="t-title" style="font-size:18px;font-weight:900;color:#fde047;"></div>
-        <div id="t-visual" style="font-size:24px;text-align:center;margin:10px 0;"></div>
-        <div id="t-desc" style="font-size:16px;line-height:1.6;"></div>
+        <div id="t-title" style="font-size:21px;font-weight:700;color:#fde047;"></div>
+        <div id="t-visual" style="font-size:27px;text-align:center;margin:10px 0;"></div>
+        <div id="t-desc" style="font-size:19px;line-height:1.6;"></div>
         <div style="display:flex;gap:8px;margin-top:12px;">
-          <button class="nav-btn" id="t-replay" style="flex:1;padding:11px;font-size:14px;">🔊 הקרא הסבר</button>
-          <button class="nav-btn games" id="t-next" style="flex:1;padding:11px;font-size:14px;">➡️ שיעור הבא</button>
+          <button class="nav-btn" id="t-replay" style="flex:1;padding:11px;font-size:16px;">🔊 הַקְרֵא הֶסְבֵּר</button>
+          <button class="nav-btn games" id="t-next" style="flex:1;padding:11px;font-size:16px;">➡️ שִׁעוּר הַבָּא</button>
         </div>
       </div>
     </div>
@@ -240,13 +256,13 @@
   <div class="modal-bg" id="modal-games">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:20px;font-weight:900;color:#f472b6;">🎮 עולם המשחקים של כיתה א'</span>
-        <button id="close-games" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer;">✕</button>
+        <span style="font-size:22px;font-weight:700;color:#f472b6;">🎮 עוֹלַם הַמִּשְׂחָקִים שֶׁל כִּתָּה א'</span>
+        <button id="close-games" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-weight:700;font-size:18px;cursor:pointer;">✕</button>
       </div>
       <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;">
-        <button class="nav-btn" id="g-balloons">🎈 בלונים</button>
-        <button class="nav-btn games" id="g-apples">🍎 תפוחים</button>
-        <button class="nav-btn tutor" id="g-memory">🧠 זיכרון</button>
+        <button class="nav-btn" id="g-balloons">🎈 בָּלוֹנִים</button>
+        <button class="nav-btn games" id="g-apples">🍎 תַּפּוּחִים</button>
+        <button class="nav-btn tutor" id="g-memory">🧠 זִכָּרוֹן</button>
       </div>
       <div class="play-box" id="games-stage"></div>
     </div>
@@ -255,15 +271,23 @@
   <div class="modal-bg" id="modal-guide">
     <div class="modal-box" style="border-color:#facc15;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:20px;font-weight:900;color:#facc15;">📖 הדרכה לילד ולהורה</span>
-        <button id="close-guide" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:32px;height:32px;font-weight:900;cursor:pointer;">✕</button>
+        <span style="font-size:22px;font-weight:700;color:#facc15;">📖 הַדְרָכָה לַיֶּלֶד וְלַהוֹרֶה</span>
+        <button id="close-guide" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-weight:700;font-size:18px;cursor:pointer;">✕</button>
       </div>
-      <div style="font-size:15.5px;line-height:1.65;margin-top:10px;">
-        <p><b>1. הקראה אישית בעברית:</b> המערכת מקריאה כל שאלה וכל הסבר בקול עדין ופונה לילד בשמו.</p>
-        <p><b>2. הסבר קליל לטעויות:</b> בכל טעות מופיע הסבר ויזואלי וקולי שמלמד איך לפתור עד שמצליחים.</p>
-        <p><b>3. מורה פרטי וירטואלי:</b> לחצו על <b>👩‍🏫 מורה פרטי</b> לשיעורים מסודרים ב-4 קטגוריות.</p>
-        <p><b>4. טיפול בחיה המלווה:</b> כשהחיה רעבה או צמאה היא בוכה — האכילו, השקו ולטפו אותה לנקודות בונוס!</p>
+      <div style="font-size:18px;line-height:1.65;margin-top:10px;">
+        <p><b>1. הַקְרָאָה אִישִׁית בְּעִבְרִית:</b> הַמַּעֲרֶכֶת מַקְרִיאָה כָּל שְׁאֵלָה וְכָל הֶסְבֵּר בְּקוֹל עָדִין וּפוֹנָה לַיֶּלֶד בִּשְׁמוֹ.</p>
+        <p><b>2. שְׁבִיל הַהִתְקַדְּמוּת וּפְרָסִים:</b> בְּכָל שָׁלָב מִתְקַדְּמִים בַּשְּׁבִיל, פּוֹתְחִים תֵּיבוֹת פְּרָס וּמְקַבְּלִים מְשִׂימוֹת בּוֹנוּס!</p>
+        <p><b>3. מוֹרֶה פְּרָטִי וִירְטוּאָלִי:</b> 80 שִׁעוּרִים מְנֻקָּדִים בְּ-4 קָטֵגוֹרְיוֹת.</p>
       </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="reward-bonus-modal" style="z-index:130;align-items:center;justify-content:center;">
+    <div class="hero-card">
+      <div id="rb-icon" style="font-size:56px;margin-bottom:6px;">🎁</div>
+      <div id="rb-title" style="font-size:26px;font-weight:700;color:#fde047;"></div>
+      <div id="rb-body" style="font-size:20px;line-height:1.55;margin:12px 0;color:#f8fafc;"></div>
+      <div id="rb-actions" style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px;"></div>
     </div>
   </div>
 
@@ -274,26 +298,16 @@
       food: 80, happy: 85, curQ: null, jumpTime: 0
     };
     const usedQuestions = new Set();
+    const earnedPrizes = [];
 
-    function playClap() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        for (let i = 0; i < 9; i++) {
-          const st = now + i * 0.11;
-          const dur = 0.085;
-          const buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate);
-          const data = buf.getChannelData(0);
-          for (let j = 0; j < data.length; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (ctx.sampleRate * 0.024));
-          const src = ctx.createBufferSource(); src.buffer = buf;
-          const flt = ctx.createBiquadFilter(); flt.type = "bandpass"; flt.frequency.value = 1200 + Math.random() * 400;
-          const g = ctx.createGain(); g.gain.setValueAtTime(0.45, st); g.gain.exponentialRampToValueAtTime(0.01, st + dur);
-          src.connect(flt); flt.connect(g); g.connect(ctx.destination); src.start(st);
-        }
-      } catch (e) {}
-    }
+    const LETTER_NAMES = {
+      "א": "אָלֶף", "ב": "בֵּית", "ג": "גִּימֶל", "ד": "דָּלֶת", "ה": "הֵא",
+      "ו": "וָו", "ז": "זַיִן", "ח": "חֵית", "ט": "טֵית", "י": "יוֹד",
+      "כ": "כַּף", "ך": "כַּף סוֹפִית", "ל": "לָמֶד", "מ": "מֵם", "ם": "מֵם סוֹפִית",
+      "נ": "נוּן", "ן": "נוּן סוֹפִית", "ס": "סָמֶךְ", "ע": "עַיִן", "פ": "פֵּא",
+      "ף": "פֵּא סוֹפִית", "צ": "צָדִי", "ץ": "צָדִי סוֹפִית", "ק": "קוֹף",
+      "ר": "רֵישׁ", "ש": "שִׁין", "ת": "תָּו"
+    };
 
     let bestVoice = null;
     function loadHeVoice() {
@@ -304,15 +318,21 @@
     }
     if ("speechSynthesis" in window) { loadHeVoice(); window.speechSynthesis.onvoiceschanged = loadHeVoice; }
 
-    function sayHe(txt) {
+    function sayHe(raw) {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       if (!bestVoice) loadHeVoice();
-      const clean = String(txt || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ").replace(/\s+/g, " ").trim();
-      const u = new SpeechSynthesisUtterance(clean);
+      let txt = String(raw || "").replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ");
+      txt = txt.replace(/[\u0591-\u05C7]/g, "");
+      txt = txt.replace(/נווה/g, "נָוֶוה");
+      txt = txt.replace(/(^|\s)([א-ת])'(?=\s|$|[.,!?])/g, (_, sp, ch) => sp + (LETTER_NAMES[ch] || ch));
+      txt = txt.replace(/(האות|באות)\s+([א-ת])(?=\s|$|[.,!?])/g, (_, p, ch) => p + " " + (LETTER_NAMES[ch] || ch));
+      txt = txt.replace(/\s+/g, " ").trim();
+      if (!txt) return;
+      const u = new SpeechSynthesisUtterance(txt);
       u.lang = "he-IL";
       if (bestVoice) u.voice = bestVoice;
-      u.rate = 0.89; u.pitch = 1.06;
+      u.rate = 0.87; u.pitch = 1.05;
       window.speechSynthesis.speak(u);
     }
 
@@ -323,260 +343,220 @@
       const val = (document.getElementById("input-kid-name").value || "").trim();
       if (!val) { sayHe("כתוב קודם את שמך בתיבה!"); return; }
       appState.kidName = val;
-      document.getElementById("hud-kid-name").innerHTML = `👋 שלום, <b style="color:#4ade80;">${val}</b>`;
-      document.getElementById("welcome-kid-title").textContent = `ברוך הבא, ${val}! בחר חבר למסלול`;
+      document.getElementById("hud-kid-name").innerHTML = `👋 שָׁלוֹם, <b style="color:#4ade80;">${val}</b>`;
+      document.getElementById("welcome-kid-title").textContent = `בָּרוּךְ הַבָּא, ${val}! בְּחַר חָבֵר לַמַּסְלוּל`;
       document.getElementById("screen-register").style.display = "none";
       document.getElementById("screen-pets").style.display = "flex";
       sayHe(`ברוך הבא, ${val}! איזה כיף שהצטרפת אלינו! עכשיו בחר חיה מתוקה שתלווה אותך.`);
     }
     document.getElementById("btn-save-name").onclick = finishRegister;
     document.getElementById("input-kid-name").addEventListener("keydown", e => { if (e.key === "Enter") finishRegister(); });
+          const TUTOR_DATA = {
+      math: [
+        { t: "שִׁעוּר 1: חִבּוּר עִם תַּפּוּחִים 🍎", v: "🍎🍎🍎 + 🍎🍎 = 5", d: "שָׂמִים 3 תַּפּוּחִים וְעוֹד 2 תַּפּוּחִים, וְסוֹפְרִים אֶת כֻּלָּם יַחַד: 1, 2, 3, 4, 5!", s: "שיעור ראשון: חיבור בעזרת תפוחים. שלושה ועוד שניים שווה חמש." },
+        { t: "שִׁעוּר 2: חִסּוּר — כַּמָּה נִשְׁאַר? 🎈", v: "🎈🎈🎈🎈🎈 ⬅️ הִתְפּוֹצְצוּ 2 = 3", d: "הָיוּ 5 בָּלוֹנִים וְהִתְפּוֹצְצוּ 2. נִסְפֹּר כַּמָּה נִשְׁאֲרוּ: 1, 2, 3!", s: "שיעור שני: חיסור. היו חמישה בלונים והתפוצצו שניים. נשארו שלושה." },
+        { t: "שִׁעוּר 3: חֲבֵרִים שֶׁל 10 ✋✋", v: "✋ (5) + ✋ (5) = 10", d: "לְכָל יָד יֵשׁ 5 אֶצְבָּעוֹת. 5 וְעוֹד 5 שָׁוֶה 10!", s: "שיעור שלישי: חברים של עשר! חמש ועוד חמש שווה עשר." },
+        { t: "שִׁעוּר 4: עוֹד חֲבֵרִים שֶׁל 10 🌟", v: "6 + 4 = 10  |  7 + 3 = 10  |  8 + 2 = 10", d: "גַּם 6 וְעוֹד 4 שָׁוֶה 10, וְגַם 7 וְעוֹד 3 שָׁוֶה 10!", s: "שיעור רביעי: שש ועוד ארבע שווה עשר, וגם שבע ועוד שלוש שווה עשר." },
+        { t: "שִׁעוּר 5: הַקֶּסֶם שֶׁל 0 🪄", v: "7 + 0 = 7  |  9 - 0 = 9", d: "אֶפֶס אוֹמֵר שֶׁלֹּא הוֹסַפְנוּ כְּלוּם — הַמִּסְפָּר נִשְׁאָר אוֹתוֹ דָּבָר!", s: "שיעור חמישי: המספר אפס לא משנה את המספר כשמוסיפים או מורידים אותו." },
+        { t: "שִׁעוּר 6: מִסְפָּרִים זוּגִיִּים 👟👟", v: "2 , 4 , 6 , 8 , 10", d: "מִסְפָּר זוּגִי מִתְחַלֵּק לְזוּגוֹת שָׁוִים: 2, 4, 6, 8, 10!", s: "שיעור שישי: מספרים זוגיים: שתיים, ארבע, שש, שמונה ועשר." },
+        { t: "שִׁעוּר 7: מִסְפָּרִים אִי-זוּגִיִּים ☝️", v: "1 , 3 , 5 , 7 , 9", d: "בְּמִסְפָּר אִי-זוּגִי תָּמִיד נִשְׁאָר אֶחָד לְבַד: 1, 3, 5, 7, 9!", s: "שיעור שביעי: מספרים אי זוגיים: אחת, שלוש, חמש, שבע ותשע." },
+        { t: "שִׁעוּר 8: גָּדוֹל אוֹ קָטָן (> , <)", v: "9 > 4  |  3 < 7", d: "הַפֶּה הַגָּדוֹל תָּמִיד נִפְתָּח אֶל הַמִּסְפָּר הַגָּדוֹל יוֹתֵר!", s: "שיעור שמיני: הפה הגדול תמיד נפתח אל המספר הגדול יותר." },
+        { t: "שִׁעוּר 9: שְׁכֵנִים שֶׁל מִסְפָּר 🏠", v: "6 ⬅️ [ 7 ] ➡️ 8", d: "לִפְנֵי 7 בָּא 6, וְאַחֲרֵי 7 בָּא 8!", s: "שיעור תשיעי: שכנים של מספר! לפני שבע בא שש, ואחרי שבע בא שמונה." },
+        { t: "שִׁעוּר 10: קְפִיצוֹת שֶׁל 2 🐇", v: "2 ➡️ 4 ➡️ 6 ➡️ 8 ➡️ 10", d: "מְדַלְּגִים עַל מִסְפָּר אֶחָד בְּכָל פַּעַם!", s: "שיעור עשירי: קפיצות של שתיים: שתיים, ארבע, שש, שמונה, עשר." },
+                { t: "שִׁעוּר 11: קְפִיצוֹת שֶׁל 5 🖐️", v: "5 ➡️ 10 ➡️ 15 ➡️ 20", d: "סוֹפְרִים בְּיָדַיִם שְׁלֵמוֹת: 5, 10, 15, 20!", s: "שיעור אחת עשרה: קפיצות של חמש: חמש, עשר, חמש עשרה, עשרים." },
+        { t: "שִׁעוּר 12: עֲשָׂרוֹת וִיחִידוֹת 🔟", v: "14 = 10 + 4", d: "הַמִּסְפָּר 14 בָּנוּי מֵעֲשֶׂרֶת אַחַת (10) וְעוֹד 4 יְחִידוֹת!", s: "שיעור שתים עשרה: עשרות ויחידות! ארבע עשרה שווה עשר ועוד ארבע." },
+        { t: "שִׁעוּר 13: חִבּוּר עַד 20 🌟", v: "10 + 6 = 16  |  10 + 9 = 19", d: "מַחְלִיפִים אֶת הָאֶפֶס שֶׁל הָעֶשֶׂר בַּמִּסְפָּר הַחָדָשׁ!", s: "שיעור שלוש עשרה: עשר ועוד שש שווה שש עשרה, ועשר ועוד תשע שווה תשע עשרה." },
+        { t: "שִׁעוּר 14: כְּפִילִים — פַּעֲמַיִם אוֹתוֹ מִסְפָּר 👯", v: "3 + 3 = 6  |  4 + 4 = 8", d: "כְּשֶׁמְּחַבְּרִים מִסְפָּר לְעַצְמוֹ: 3 + 3 = 6, 4 + 4 = 8, 5 + 5 = 10!", s: "שיעור ארבע עשרה: כפילים! שלוש ועוד שלוש שווה שש, ארבע ועוד ארבע שווה שמונה." },
+        { t: "שִׁעוּר 15: חִסּוּר מֵעֶשֶׂר 🔟", v: "10 - 3 = 7  |  10 - 4 = 6", d: "מְקַפְּלִים 3 אֶצְבָּעוֹת מִתּוֹךְ 10 — וְנִשְׁאָרוֹת 7!", s: "שיעור חמש עשרה: חיסור מעשר! עשר פחות שלוש שווה שבע." },
+        { t: "שִׁעוּר 16: מִסְפָּרִים סִדּוּרִיִּים 🏅", v: "רִאשׁוֹן 🥇 | שֵׁנִי 🥈 | שְׁלִישִׁי 🥉", d: "מִסְפָּר סִדּוּרִי מַרְאֶה מָקוֹם בַּתּוֹר: רִאשׁוֹן, שֵׁנִי, שְׁלִישִׁי!", s: "שיעור שש עשרה: מספרים סידוריים: ראשון, שני, שלישי, רביעי וחמישי." },
+        { t: "שִׁעוּר 17: חֵצִי וְשָׁלֵם 🍕", v: "🍕 (שָׁלֵם) = ½ + ½ (שְׁנֵי חֲצָאִים)", d: "כְּשֶׁחוֹתְכִים פִּיצָה לִשְׁנֵי חֲלָקִים שָׁוִים, כָּל חֵלֶק הוּא חֵצִי!", s: "שיעור שבע עשרה: כשחותכים שלם לשני חלקים שווים, כל חלק נקרא חצי." },
+        { t: "שִׁעוּר 18: סְפִירָה לְאָחוֹר 🚀", v: "10 ➡️ 9 ➡️ 8 ➡️ 7 ➡️ 6 ➡️ 5", d: "סוֹפְרִים לְאָחוֹר כְּמוֹ בְּשִׁגּוּר טִיל לַחָלָל!", s: "שיעור שמונה עשרה: ספירה לאחור! עשר, תשע, שמונה, שבע, שש, חמש." },
+        { t: "שִׁעוּר 19: בְּעָיַת חִבּוּר מִלּוּלִית 🍓", v: "4 🍓 + 3 🍓 = 7 🍓", d: "הָיוּ 4 תּוּתִים וְקִבַּלְנוּ עוֹד 3 — יַחַד יֵשׁ 7 תּוּתִים!", s: "שיעור תשע עשרה: היו ארבעה תותים וקיבלנו עוד שלושה, ביחד יש שבעה." },
+        { t: "שִׁעוּר 20: בְּעָיַת חִסּוּר מִלּוּלִית 🍪", v: "8 🍪 - 2 🍪 = 6 🍪", d: "הָיוּ 8 עוּגִיּוֹת וְאָכַלְנוּ 2 — נִשְׁאֲרוּ 6 עוּגִיּוֹת!", s: "שיעור עשרים: היו שמונה עוגיות ואכלנו שתיים, נשארו שש עוגיות. כל הכבוד!" }
+      ],
+                  letters: [
+        { t: "שִׁעוּר 1: הָאוֹת א' (אָלֶף) 🦁", v: "א — אַרְיֵה 🦁 | אֲבַטִּיחַ 🍉", d: "א' הִיא הָאוֹת הָרִאשׁוֹנָה בָּאָלֶף-בֵּית!", s: "שיעור ראשון: האות אָלֶף, כמו אריה ואבטיח." },
+        { t: "שִׁעוּר 2: הָאוֹת ב' (בֵּית) 🏠", v: "בּ — בַּיִת 🏠 | בָּנָנָה 🍌", d: "ב' עִם נְקֻדָּה נִשְׁמַעַת בּ כְּמוֹ בַּיִת!", s: "שיעור שני: האות בֵּית, כמו בית ובננה." },
+        { t: "שִׁעוּר 3: הָאוֹת ג' (גִּימֶל) 🐪", v: "ג — גָּמָל 🐪 | גְּלִידָה 🍦", d: "ג' מַתְחִילָה מִלִּים כְּמוֹ גָּמָל וּגְלִידָה!", s: "שיעור שלישי: האות גִּימֶל, כמו גמל וגלידה." },
+        { t: "שִׁעוּר 4: הָאוֹת ד' (דָּלֶת) 🐟", v: "ד — דָּג 🐟 | דֹּב 🐻", d: "ד' נִרְאֵית כְּמוֹ דֶּלֶת — כְּמוֹ דָּג וְדֹב!", s: "שיעור רביעי: האות דָּלֶת, כמו דג ודוב." },
+        { t: "שִׁעוּר 5: הָאוֹת ה' (הֵא) ⛰️", v: "ה — הַר ⛰️ | הַפְתָּעָה 🎁", d: "ה' מַתְחִילָה מִלִּים כְּמוֹ הַר וְהַפְתָּעָה!", s: "שיעור חמישי: האות הֵא, כמו הר והפתעה." },
+        { t: "שִׁעוּר 6: הָאוֹת ו' (וָו) 🌹", v: "ו — וֶרֶד 🌹 | וִילוֹן 🪟", d: "ו' יְשָׁרָה כְּמוֹ מַקֵּל — כְּמוֹ וֶרֶד וְוִילוֹן!", s: "שיעור שישי: האות וָו, כמו ורד ווילון." },
+        { t: "שִׁעוּר 7: הָאוֹת ז' (זַיִן) 🦓", v: "ז — זֶבְּרָה 🦓 | זָהָב 🪙", d: "ז' מַתְחִילָה מִלִּים כְּמוֹ זֶבְּרָה וְזָהָב!", s: "שיעור שביעי: האות זַיִן, כמו זברה וזהב." },
+        { t: "שִׁעוּר 8: הָאוֹת ח' (חֵית) 🐱", v: "ח — חָתוּל 🐱 | חָלָב 🥛", d: "ח' מַתְחִילָה מִלִּים כְּמוֹ חָתוּל וְחָלָב!", s: "שיעור שמיני: האות חֵית, כמו חתול וחלב." },
+        { t: "שִׁעוּר 9: הָאוֹת ט' (טֵית) 🦚", v: "ט — טַוָּס 🦚 | טֶלֶפוֹן 📱", d: "ט' מַתְחִילָה מִלִּים כְּמוֹ טַוָּס וְטֶלֶפוֹן!", s: "שיעור תשיעי: האות טֵית, כמו טווס וטלפון." },
+        { t: "שִׁעוּר 10: הָאוֹת י' (יוֹד) 🦉", v: "י — יַנְשׁוּף 🦉 | יָד ✋", d: "י' הִיא הָאוֹת הֲכִי קְטַנָּה בָּאָלֶף-בֵּית!", s: "שיעור עשירי: האות יוֹד, כמו ינשוף ויד." },
+        { t: "שִׁעוּר 11: הָאוֹת כ' (כַּף) 🐶", v: "כּ — כֶּלֶב 🐶 | כַּדּוּר ⚽", d: "כ' עִם נְקֻדָּה נִשְׁמַעַת כּ כְּמוֹ כֶּלֶב!", s: "שיעור אחת עשרה: האות כַּף, כמו כלב וכדור." },
+        { t: "שִׁעוּר 12: הָאוֹת ל' (לָמֶד) ❤️", v: "ל — לֵב ❤️ | לֶחֶם 🍞", d: "ל' הִיא הָאוֹת הֲכִי גְּבוֹהָה בַּשּׁוּרָה!", s: "שיעור שתים עשרה: האות לָמֶד, כמו לב ולחם." },
+        { t: "שִׁעוּר 13: הָאוֹת מ' (מֵם) 👑", v: "מ — מֶלֶךְ 👑 | מַיִם 💧", d: "מ' מַתְחִילָה מִלִּים כְּמוֹ מֶלֶךְ וּמַיִם!", s: "שיעור שלוש עשרה: האות מֵם, כמו מלך ומים." },
+        { t: "שִׁעוּר 14: הָאוֹת נ' (נוּן) 🐍", v: "נ — נָחָשׁ 🐍 | נֵר 🕯️", d: "נ' מַתְחִילָה מִלִּים כְּמוֹ נָחָשׁ וְנֵר!", s: "שיעור ארבע עשרה: האות נוּן, כמו נחש ונר." },
+        { t: "שִׁעוּר 15: הָאוֹת ס' (סָמֶךְ) 🐴", v: "ס — סוּס 🐴 | סֵפֶר 📚", d: "ס' עֲגֻלָּה כְּמוֹ כַּדּוּר — כְּמוֹ סוּס וְסֵפֶר!", s: "שיעור חמש עשרה: האות סָמֶךְ, כמו סוס וספר." },
+        { t: "שִׁעוּר 16: הָאוֹת ע' (עַיִן) 👁️", v: "ע — עַיִן 👁️ | עֵץ 🌳", d: "ע' מַתְחִילָה מִלִּים כְּמוֹ עַיִן וְעֵץ!", s: "שיעור שש עשרה: האות עַיִן, כמו עין ועץ." },
+        { t: "שִׁעוּר 17: הָאוֹת פ' וְ-צ' 🐘🐢", v: "פּ — פִּיל 🐘 | צ — צָב 🐢", d: "פ' כְּמוֹ פִּיל וּפַרְפַּר, וְצ' כְּמוֹ צָב וְצִפּוֹר!", s: "שיעור שבע עשרה: האותיות פֵּא וְצָדִי. פֵּא כמו פיל, צָדִי כמו צב." },
+        { t: "שִׁעוּר 18: הָאוֹת ק' וְ-ר' 🐒🚂", v: "ק — קוֹף 🐒 | ר — רַכֶּבֶת 🚂", d: "ק' כְּמוֹ קוֹף וְקֶשֶׁת, וְר' כְּמוֹ רַכֶּבֶת!", s: "שיעור שמונה עשרה: האותיות קוֹף וְרֵישׁ. קוֹף כמו קוף, רֵישׁ כמו רכבת." },
+        { t: "שִׁעוּר 19: הָאוֹת ש' וְ-ת' ☀️🍎", v: "שׁ — שֶׁמֶשׁ ☀️ | ת — תַּפּוּחַ 🍎", d: "שׁ כְּמוֹ שֶׁמֶשׁ, וְת' הִיא הָאוֹת הָאַחֲרוֹנָה — כְּמוֹ תַּפּוּחַ!", s: "שיעור תשע עשרה: האותיות שִׁין וְתָו. שִׁין כמו שמש, תָּו כמו תפוח." },
+        { t: "שִׁעוּר 20: 5 אוֹתִיּוֹת סוֹפִיּוֹת ✨", v: "ם  ן  ץ  ף  ך", d: "מַנְצְפַּ\"ךְ — 5 אוֹתִיּוֹת שֶׁמְּשַׁנּוֹת צוּרָה בְּסוֹף מִלָּה!", s: "שיעור עשרים: חמש אותיות סופיות: מֵם, נוּן, צָדִי, פֵּא וכַּף סופית." }
+      ],
+                reading: [
+        { t: "שִׁעוּר 1: צְלִיל פַּתָּח וְקָמָץ (אָ / בָּ)", v: "אַ  בָּ  גָּ  דָּ  שָׁ  לָ", d: "קוֹמֶץ אוֹ פַּתָּח מִתַּחַת לָאוֹת פּוֹתֵחַ אֶת הַפֶּה לִצְלִיל אָ!", s: "שיעור ראשון: צליל פתח וקמץ שפותחים את הפה לצליל אָ." },
+        { t: "שִׁעוּר 2: צְלִיל חִירִיק (אִי / לִי / מִי)", v: "אִי  בִּי  גִּי  לִי  מִי  שִׁי", d: "נְקֻדָּה אַחַת מִתַּחַת לָאוֹת נוֹתֶנֶת צְלִיל אִי — כְּמוֹ לִי וְאִמָּא!", s: "שיעור שני: נקודה אחת מתחת לאות נותנת צליל חיריק אִי." },
+        { t: "שִׁעוּר 3: צְלִיל צֵירֵי וְסֶגּוֹל (אֵ / כֶּ / שֶׁ)", v: "אֵ  בֵּ  דֶּ  כֶּ  שֶׁ  תֵּ", d: "שְׁתַּיִם אוֹ שָׁלֹשׁ נְקֻדּוֹת מִתַּחַת לָאוֹת נוֹתְנוֹת צְלִיל אֵ!", s: "שיעור שלישי: צליל צירי וסגול כמו במילים כלב ושמש." },
+        { t: "שִׁעוּר 4: צְלִיל חוֹלָם (אוֹ / בּוֹ / טוֹב)", v: "אוֹ  בּוֹ  טוֹב  שָׁלוֹם 👋", d: "נְקֻדָּה לְמַעְלָה נוֹתֶנֶת צְלִיל אוֹ — כְּמוֹ טוֹב וְשָׁלוֹם!", s: "שיעור רביעי: נקודה למעלה נותנת צליל אוֹ, כמו טוב ושלום." },
+        { t: "שִׁעוּר 5: צְלִיל שׁוּרוּק וְקֻבּוּץ (אוּ / סוּס)", v: "אוּ  בּוּ  סוּס 🐴  תּוּת 🍓", d: "צְלִיל אוּ נִשְׁמָע בַּמִּלִּים סוּס, תּוּת וְכַדּוּר!", s: "שיעור חמישי: צליל אוּ כמו במילים סוס ותות." },
+        { t: "שִׁעוּר 6: קוֹרְאִים — שָׁ-לוֹם 👋", v: "שָׁ + לוֹם = שָׁלוֹם", d: "נְחַלֵּק לִשְׁנַיִם: שָׁ — לוֹם = שָׁלוֹם!", s: "שיעור שישי: נחלק לשניים: שא, לום. ביחד: שלום!" },
+        { t: "שִׁעוּר 7: מִשְׁפָּחָה — אַ-בָּא וְאִ-מָּא", v: "אַ + בָּא = אַבָּא | אִ + מָּא = אִמָּא", d: "קוֹרְאִים הֲבָרָה אַחַר הֲבָרָה: אַ-בָּא, אִ-מָּא!", s: "שיעור שביעי: נקרא יחד: אבא ואמא!" },
+        { t: "שִׁעוּר 8: בַּיִת וְדֶלֶת 🏠🚪", v: "בַּ + יִת = בַּיִת | דֶּ + לֶת = דֶּלֶת", d: "נִקְרָא בְּקוֹל: בַּ-יִת = בַּיִת! דֶּ-לֶת = דֶּלֶת!", s: "שיעור שמיני: נקרא יחד: בית ודלת!" },
+        { t: "שִׁעוּר 9: כֶּלֶב וְחָתוּל 🐶🐱", v: "כֶּ + לֶב = כֶּלֶב | חָ + תוּל = חָתוּל", d: "נְחַבֵּר אֶת הַהֲבָרוֹת: כֶּ-לֶב, חָ-תוּל!", s: "שיעור תשיעי: נקרא יחד: כלב וחתול!" },
+        { t: "שִׁעוּר 10: שֶׁמֶשׁ וְיָרֵחַ ☀️🌙", v: "שֶׁ + מֶשׁ = שֶׁמֶשׁ | יָ + רֵ + חַ = יָרֵחַ", d: "קוֹרְאִים לְאַט וּמְחַבְּרִים: שֶׁ-מֶשׁ, יָ-רֵ-חַ!", s: "שיעור עשירי: נקרא יחד: שמש וירח!" },
+                          { t: "שִׁעוּר 11: פֵּרוֹת — תַּפּוּחַ וּבָנָנָה 🍎🍌", v: "תַּ + פּוּ + חַ = תַּפּוּחַ", d: "מְפָרְקִים לִשְׁלֹשׁ הֲבָרוֹת: תַּ - פּוּ - חַ = תַּפּוּחַ!", s: "שיעור אחת עשרה: נקרא יחד: תפוח ובננה!" },
+        { t: "שִׁעוּר 12: צְבָעִים — אָדֹם וְכָחֹל 🔴🔵", v: "אָ + דֹם = אָדֹם | כָּ + חֹל = כָּחֹל", d: "קוֹרְאִים אֶת שְׁמוֹת הַצְּבָעִים: אָדֹם, כָּחֹל, יָרֹק, צָהֹב!", s: "שיעור שתים עשרה: נקרא יחד: אדום, כחול, ירוק וצהוב!" },
+        { t: "שִׁעוּר 13: בְּבֵית הַסֵּפֶר — סֵפֶר וְתִיק 📚🎒", v: "סֵ + פֶר = סֵפֶר | תִּיק = תִּיק", d: "נִקְרָא יַחַד: סֵפֶר, מַחְבֶּרֶת, עִפָּרוֹן וְתִיק!", s: "שיעור שלוש עשרה: נקרא יחד: ספר, מחברת, עיפרון ותיק!" },
+        { t: "שִׁעוּר 14: הַבָּא הַיְּדִיעָה (הַ-) 🌟", v: "כֶּלֶב ➡️ הַכֶּלֶב  |  בַּיִת ➡️ הַבַּיִת", d: "כְּשֶׁמּוֹסִיפִים הַ- בַּהַתְחָלָה, מִתְכַּוְּנִים לַכֶּלֶב הַמְּסֻיָּם שֶׁלָּנוּ!", s: "שיעור ארבע עשרה: הא הידיעה! כלב הופך להכלב, בית הופך להבית." },
+        { t: "שִׁעוּר 15: מִלּוֹת קִשּׁוּר (וְ-, בְּ-, לְ-) 🔗", v: "אַבָּא וְאִמָּא  |  בַּבַּיִת  |  לַגַּן", d: "הָאוֹתִיּוֹת וְ-, בְּ-, לְ- מִתְחַבְּרוֹת לַתְּחִלָּה שֶׁל הַמִּלָּה!", s: "שיעור חמש עשרה: מילות קישור: אבא ואמא, בבית, לגן." },
+        { t: "שִׁעוּר 16: זָכָר וּנְקֵבָה 👦👧", v: "יֶלֶד 👦 ↔️ יַלְדָּה 👧  |  חָתוּל ↔️ חֲתוּלָה", d: "לַבַּת מוֹסִיפִים בְּדֶרֶךְ כְּלָל קָמָץ וְ-ה' בַּסּוֹף: יַלְדָּה, חֲתוּלָה!", s: "שיעור שש עשרה: זכר ונקבה: ילד וילדה, חתול וחתולה." },
+        { t: "שִׁעוּר 17: יָחִיד וְרַבִּים 🍎🍎🍎", v: "תַּפּוּחַ 🍎 ➡️ תַּפּוּחִים 🍎🍎🍎", d: "כְּשֶׁיֵּשׁ הַרְבֵּה, מוֹסִיפִים -ִים אוֹ -וֹת בַּסּוֹף: תַּפּוּחִים, בָּנוֹת!", s: "שיעור שבע עשרה: יחיד ורבים: תפוח אחד והרבה תפוחים." },
+        { t: "שִׁעוּר 18: מִשְׁפָּט רִאשׁוֹן שֶׁלִּי 🌟", v: "דָּן רָץ בַּגִּנָּה 🏃‍♂️🌳", d: "קוֹרְאִים מִלָּה אַחַר מִלָּה: דָּן — רָץ — בַּגִּנָּה!", s: "שיעור שמונה עשרה: נקרא משפט קצר: דן רץ בגינה!" },
+        { t: "שִׁעוּר 19: מִשְׁפָּט שֵׁנִי — הַכֶּלֶב שׁוֹתֶה מַיִם 🐶💧", v: "הַכֶּלֶב שׁוֹתֶה מַיִם קָרִים", d: "נִקְרָא בְּקוֹל רָם וּבָרוּר: הַכֶּלֶב שׁוֹתֶה מַיִם קָרִים!", s: "שיעור תשע עשרה: נקרא משפט: הכלב שותה מים קרים!" },
+        { t: "שִׁעוּר 20: מִשְׁפָּט שֶׁל אַלּוּפֵי כִּתָּה א' 🏆", v: "אֲנִי אוֹהֵב לִלְמֹד וְלִקְרֹא סְפָרִים 📚", d: "כָּל הַכָּבוֹד! סִיַּמְתָּ אֶת כָּל 20 שִׁעוּרֵי הַקְּרִיאָה!", s: "שיעור עשרים: כל הכבוד! סיימת את כל עשרים שיעורי הקריאה: אני אוהב ללמוד ולקרוא ספרים!" }
+      ],
+                  shapes: [
+        { t: "שִׁעוּר 1: מְשֻׁלָּשׁ 🔺", v: "🔺 3 צְלָעוֹת  |  3 פִּנּוֹת", d: "לַמְּשֻׁלָּשׁ יֵשׁ 3 צְלָעוֹת ו-3 פִּנּוֹת חַדּוֹת!", s: "שיעור ראשון: למשולש יש שלוש צלעות ושלוש פינות." },
+        { t: "שִׁעוּר 2: רִבּוּעַ 🟦", v: "🟦 4 צְלָעוֹת שָׁווֹת", d: "לָרִבּוּעַ יֵשׁ 4 צְלָעוֹת שָׁווֹת בְּאָרְכָּן!", s: "שיעור שני: לריבוע יש ארבע צלעות שוות באורכן." },
+        { t: "שִׁעוּר 3: מַלְבֵּן 🚪", v: "🚪 2 אֲרֻכּוֹת + 2 קְצָרוֹת", d: "הַמַּלְבֵּן דּוֹמֶה לְדֶלֶת אוֹ לְמָסָךְ!", s: "שיעור שלישי: המלבן דומה לדלת או למסך." },
+        { t: "שִׁעוּר 4: עִגּוּל ⚽", v: "⚽ 🌞 🍕 — 0 פִּנּוֹת!", d: "הָעִגּוּל חָלָק לְגַמְרֵי וְאֵין לוֹ אֲפִלּוּ פִּנָּה אַחַת!", s: "שיעור רביעי: העיגול חלק לגמרי בלי פינות." },
+        { t: "שִׁעוּר 5: מְעֻיָּן 💠", v: "💠 צוּרַת יַהֲלוֹם אוֹ עֲפִיפוֹן", d: "לַמְּעֻיָּן 4 צְלָעוֹת שָׁווֹת בְּצֻרַת יַהֲלוֹם!", s: "שיעור חמישי: המעוין נראה כמו יהלום או עפיפון." },
+        { t: "שִׁעוּר 6: כּוֹכָב ⭐", v: "⭐ 5 קַרְנַיִם נוֹצְצוֹת", d: "לַכּוֹכָב שֶׁאָנוּ מְצַיְּרִים יֵשׁ 5 קַרְנַיִם חַדּוֹת!", s: "שיעור שישי: לכוכב יש חמש קרניים חדות." },
+        { t: "שִׁעוּר 7: לֵב ❤️", v: "❤️ סֵמֶל שֶׁל אַהֲבָה", d: "צֻרַת הַלֵּב עֲגֻלָּה לְמַעְלָה וְחַדָּה לְמַטָּה!", s: "שיעור שביעי: צורת הלב היא סמל של אהבה." },
+        { t: "שִׁעוּר 8: קֻבִּיָּה וְכַדּוּר 🎲⚽", v: "🎲 קֻבִּיָּה (תְּלַת-מֵמַד) | ⚽ כַּדּוּר", d: "קֻבִּיָּה וְכַדּוּר הֵם גּוּפִים תְּלַת-מֵמַדִּיִּים שֶׁאֶפְשָׁר לְהַחְזִיק בַּיָּד!", s: "שיעור שמיני: קובייה וכדור הם גופים תלת ממדיים." },
+        { t: "שִׁעוּר 9: גָּדוֹל וְקָטָן 🐘🐭", v: "🐘 גָּדוֹל מְאֹד | 🐭 קָטָן מְאֹד", d: "הַפִּיל גָּדוֹל מְאֹד וְהָעַכְבָּר קָטָן וְזָרִיז!", s: "שיעור תשיעי: הפיל גדול מאוד והעכבר קטן מאוד." },
+        { t: "שִׁעוּר 10: אָרֹךְ וְקָצָר 🐍🐛", v: "🐍 נָחָשׁ אָרֹךְ | 🐛 זַחַל קָצָר", d: "מְשַׁוִּים אֹרֶךְ: הַנָּחָשׁ אָרֹךְ יוֹתֵר מֵהַזַּחַל!", s: "שיעור עשירי: הנחש ארוך והזחל קצר." },
+        { t: "שִׁעוּר 11: כָּבֵד וְקַל 🪨🪶", v: "🪨 אֶבֶן כְּבֵדָה | 🪶 נוֹצָה קַלָּה", d: "נוֹצָה מְרַחֶפֶת בָּאֲוִיר כִּי הִיא קַלָּה, וְאֶבֶן כְּבֵדָה!", s: "שיעור אחת עשרה: נוצה קלה ואבן כבדה." },
+        { t: "שִׁעוּר 12: יָמִין וּשְׂמֹאל ➡️⬅️", v: "➡️ יָד יָמִין  |  ⬅️ יָד שְׂמֹאל", d: "בְּעִבְרִית כּוֹתְבִים וְקוֹרְאִים מִיָּמִין לִשְׂמֹאל!", s: "שיעור שתים עשרה: בעברית כותבים וקוראים מימין לשמאל!" },
+        { t: "שִׁעוּר 13: מַעְלָה וּמַטָּה ⬆️⬇️", v: "☀️ שֶׁמֶשׁ לְמַעְלָה | 🌱 דֶּשֶׁא לְמַטָּה", d: "הַשָּׁמַיִם מֵעָלֵינוּ וְהָאֲדָמָה מִתַּחְתֵּינוּ!", s: "שיעור שלוש עשרה: השמש למעלה והדשא למטה." },
+        { t: "שִׁעוּר 14: יוֹצֵא דֹּפֶן 🧠", v: "🍎 🍌 🍇 | 👟 (יוֹצֵא דֹּפֶן!)", d: "נַעַל לֹא שַׁיֶּכֶת לִקְבוּצַת הַפֵּרוֹת!", s: "שיעור ארבע עשרה: יוצא דופן הוא הפריט שלא שייך לקבוצה." },
+        { t: "שִׁעוּר 15: הַשְׁלָמַת דְּפוּסִים 🔴🔵", v: "🔴 🔵 🔴 🔵 ➡️ 🔴", d: "מְגַלִּים אֶת הַחֻקִּיּוּת: אָדֹם, כָּחֹל, אָדֹם, כָּחֹל — וְהַבָּא הוּא אָדֹם!", s: "שיעור חמש עשרה: השלמת דפוסים: אדום, כחול, אדום, כחול, והבא הוא אדום!" },
+        { t: "שִׁעוּר 16: יְמֵי הַשָּׁבוּעַ 📅", v: "רִאשׁוֹן ➡️ שֵׁנִי ➡️ שְׁלִישִׁי ➡️ רְבִיעִי ➡️ חֲמִישִׁי ➡️ שִׁשִּׁי ➡️ שַׁבָּת", d: "בַּשָּׁבוּעַ יֵשׁ 7 יָמִים, וְשַׁבָּת הוּא יוֹם הַמְּנוּחָה!", s: "שיעור שש עשרה: שבעה ימים בשבוע, מיום ראשון עד שבת." },
+        { t: "שִׁעוּר 17: עוֹנוֹת הַשָּׁנָה 🌦️☀️", v: "🍂 סְתָו | ❄️ חֹרֶף | 🌸 אָבִיב | ☀️ קַיִץ", d: "בַּשָּׁנָה יֵשׁ 4 עוֹנוֹת שׁוֹנוֹת וְיָפוֹת!", s: "שיעור שבע עשרה: ארבע עונות השנה: סתיו, חורף, אביב וקיץ." },
+        { t: "שִׁעוּר 18: הֲפָכִים 🔥❄️", v: "חַם ↔️ קַר  |  יוֹם ↔️ לַיְלָה  |  שָׂמֵחַ ↔️ עָצוּב", d: "הֶפֶךְ שֶׁל חַם הוּא קַר, וְהֶפֶךְ שֶׁל יוֹם הוּא לַיְלָה!", s: "שיעור שמונה עשרה: הפכים: חם וקר, יום ולילה, שמח ועצוב." },
+        { t: "שִׁעוּר 19: חַיּוֹת וּבָתִּים 🐝🐦", v: "🐝 דְּבוֹרָה ➡️ כַּוֶּרֶת  |  🐦 צִפּוֹר ➡️ קֵן", d: "לְכָל חַיָּה יֵשׁ בַּיִת מְיֻחָד שֶׁלָּהּ בַּטֶּבַע!", s: "שיעור תשע עשרה: דבורה גרה בכוורת וציפור גרה בקן." },
+        { t: "שִׁעוּר 20: סֵדֶר פְּעֻלּוֹת בַּבֹּקֶר ⏰", v: "1️⃣ קָמִים ➡️ 2️⃣ מְצַחְצְחִים שִׁנַּיִם ➡️ 3️⃣ לְבֵית הַסֵּפֶר 🎒", d: "כָּל הַכָּבוֹד! סִיַּמְתָּ אֶת כָּל 20 שִׁעוּרֵי הַחֲשִׁיבָה!", s: "שיעור עשרים: כל הכבוד! סיימת את כל עשרים שיעורי הצורות וההיגיון!" }
+      ]
+    };
           const MEGA_BANK = {
       hebrew: [
-        { q: "באיזו אות מתחילה המילה 🦁 אַרְיֵה?", opts: ["א", "ב", "ל", "ש"], ans: "א", sp: "באיזו אות מתחילה המילה אריה?", hint: "הצליל הראשון במילה אַ-רְיֵה הוא אַ — זו האות א'!" },
-        { q: "באיזו אות מתחילה המילה 🏠 בַּיִת?", opts: ["ד", "ב", "כ", "מ"], ans: "ב", sp: "באיזו אות מתחילה המילה בית?", hint: "הצליל הראשון של בַּ-יִת הוא בַּ — זו האות ב'!" },
-        { q: "באיזו אות מתחילה המילה 🐪 גָּמָל?", opts: ["ג", "ז", "ח", "ר"], ans: "ג", sp: "באיזו אות מתחילה המילה גמל?", hint: "הצליל הראשון של גָּ-מָל הוא גָּ — זו האות ג'!" },
-        { q: "באיזו אות מתחילה המילה 🐟 דָּג?", opts: ["ת", "נ", "ד", "פ"], ans: "ד", sp: "באיזו אות מתחילה המילה דג?", hint: "המילה דָּג מתחילה בצליל דָּ — זו האות ד'!" },
-        { q: "באיזו אות מתחילה המילה ⛰️ הַר?", opts: ["ה", "א", "ע", "ח"], ans: "ה", sp: "באיזו אות מתחילה המילה הר?", hint: "המילה הַר מתחילה בצליל הַ — זו האות ה'!" },
-        { q: "באיזו אות מתחילה המילה 🌹 וֶרֶד?", opts: ["ו", "י", "ר", "ז"], ans: "ו", sp: "באיזו אות מתחילה המילה ורד?", hint: "המילה וֶ-רֶד מתחילה בצליל וֶ — זו האות ו'!" },
-        { q: "באיזו אות מתחילה המילה 🦓 זֶבְּרָה?", opts: ["ס", "צ", "ז", "ש"], ans: "ז", sp: "באיזו אות מתחילה המילה זברה?", hint: "המילה זֶ-בְּרָה מתחילה בצליל זֶ — זו האות ז'!" },
-        { q: "באיזו אות מתחילה המילה 🐱 חָתוּל?", opts: ["כ", "ח", "ק", "ת"], ans: "ח", sp: "באיזו אות מתחילה המילה חתול?", hint: "המילה חָ-תוּל מתחילה בצליל חָ — זו האות ח'!" },
-        { q: "באיזו אות מתחילה המילה 🦚 טַוָּס?", opts: ["ת", "ט", "ד", "ל"], ans: "ט", sp: "באיזו אות מתחילה המילה טווס?", hint: "המילה טַ-וָּס מתחילה באות ט'!" },
-        { q: "באיזו אות מתחילה המילה 🦉 יַנְשׁוּף?", opts: ["י", "ו", "נ", "ש"], ans: "י", sp: "באיזו אות מתחילה המילה ינשוף?", hint: "הצליל הראשון של יַ-נְשׁוּף הוא יַ — זו האות י'!" },
-        { q: "באיזו אות מתחילה המילה 🐶 כֶּלֶב?", opts: ["ק", "ג", "כ", "ב"], ans: "כ", sp: "באיזו אות מתחילה המילה כלב?", hint: "המילה כֶּ-לֶב מתחילה בצליל כֶּ — זו האות כ'!" },
-        { q: "באיזו אות מתחילה המילה ❤️ לֵב?", opts: ["ר", "ל", "מ", "נ"], ans: "ל", sp: "באיזו אות מתחילה המילה לב?", hint: "המילה לֵב מתחילה בצליל לֵ — זו האות ל'!" },
-        { q: "באיזו אות מתחילה המילה 👑 מֶלֶךְ?", opts: ["נ", "מ", "ס", "פ"], ans: "מ", sp: "באיזו אות מתחילה המילה מלך?", hint: "המילה מֶ-לֶךְ מתחילה בצליל מֶ — זו האות מ'!" },
-        { q: "באיזו אות מתחילה המילה 🐍 נָחָשׁ?", opts: ["נ", "מ", "ח", "ש"], ans: "נ", sp: "באיזו אות מתחילה המילה נחש?", hint: "המילה נָ-חָשׁ מתחילה בצליל נָ — זו האות נ'!" },
-        { q: "באיזו אות מתחילה המילה 🐴 סוּס?", opts: ["ש", "ז", "ס", "צ"], ans: "ס", sp: "באיזו אות מתחילה המילה סוס?", hint: "המילה סוּס מתחילה באות ס'!" },
-        { q: "באיזו אות מתחילה המילה 🐘 פִּיל?", opts: ["פ", "ב", "מ", "ק"], ans: "פ", sp: "באיזו אות מתחילה המילה פיל?", hint: "המילה פִּיל מתחילה בצליל פִּ — זו האות פ'!" },
-        { q: "באיזו אות מתחילה המילה 🐢 צָב?", opts: ["צ", "ס", "ז", "ש"], ans: "צ", sp: "באיזו אות מתחילה המילה צב?", hint: "המילה צָב מתחילה בצליל צָ — זו האות צ'!" },
-        { q: "באיזו אות מתחילה המילה 🐒 קוֹף?", opts: ["כ", "ק", "ג", "פ"], ans: "ק", sp: "באיזו אות מתחילה המילה קוף?", hint: "המילה קוֹף מתחילה באות ק'!" },
-        { q: "באיזו אות מתחילה המילה 🚂 רַכֶּבֶת?", opts: ["ל", "ר", "ב", "ת"], ans: "ר", sp: "באיזו אות מתחילה המילה רכבת?", hint: "המילה רַ-כֶּ-בֶת מתחילה בצליל רַ — זו האות ר'!" },
-        { q: "באיזו אות מתחילה המילה ☀️ שֶׁמֶשׁ?", opts: ["ס", "ש", "מ", "א"], ans: "ש", sp: "באיזו אות מתחילה המילה שמש?", hint: "המילה שֶׁ-מֶשׁ מתחילה בצליל שֶׁ — זו האות ש'!" },
-        { q: "באיזו אות מתחילה המילה 🍎 תַּפּוּחַ?", opts: ["ט", "ת", "פ", "ח"], ans: "ת", sp: "באיזו אות מתחילה המילה תפוח?", hint: "המילה תַּ-פּוּחַ מתחילה באות ת'!" },
-        { q: "איזו אות חסרה במילה: בַּ_ִת 🏠 ?", opts: ["י", "ו", "נ", "ר"], ans: "י", sp: "איזו אות חסרה במילה בית?", hint: "נגיד לאט: בַּ - יִ - ת. באמצע שומעים י'!" },
-        { q: "איזו מילה מתחרזת עם חָתוּל 🐱 ?", opts: ["שַׁבְּלוּל", "כֶּלֶב", "תַּפּוּחַ", "שֶׁמֶשׁ"], ans: "שַׁבְּלוּל", sp: "איזו מילה מתחרזת עם חתול?", hint: "חָתוּל וְשַׁבְּלוּל מסתיימים באותו צליל — וּל!" }
+        { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🦁 אַרְיֵה?", opts: ["א", "ב", "ל", "ש"], ans: "א", sp: "באיזו אות מתחילה המילה אריה?", hint: "הַצְּלִיל הָרִאשׁוֹן בַּמִּלָּה אַ-רְיֵה הוּא אַ — זוֹ הָאוֹת א'!" },
+        { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🏠 בַּיִת?", opts: ["ד", "ב", "כ", "מ"], ans: "ב", sp: "באיזו אות מתחילה המילה בית?", hint: "הַצְּלִיל הָרִאשׁוֹן שֶׁל בַּ-יִת הוּא בַּ — זוֹ הָאוֹת ב'!" },
+        { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🐪 גָּמָל?", opts: ["ג", "ז", "ח", "ר"], ans: "ג", sp: "באיזו אות מתחילה המילה גמל?", hint: "הַצְּלִיל הָרִאשׁוֹן שֶׁל גָּ-מָל הוּא גָּ — זוֹ הָאוֹת ג'!" },
+        { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🐟 דָּג?", opts: ["ת", "נ", "ד", "פ"], ans: "ד", sp: "באיזו אות מתחילה המילה דג?", hint: "הַמִּלָּה דָּג מַתְחִילָה בָּאוֹת ד'!" },
+        { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🐱 חָתוּל?", opts: ["כ", "ח", "ק", "ת"], ans: "ח", sp: "באיזו אות מתחילה המילה חתול?", hint: "הַמִּלָּה חָ-תוּל מַתְחִילָה בָּאוֹת ח'!" },
+        { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🐶 כֶּלֶב?", opts: ["ק", "ג", "כ", "ב"], ans: "כ", sp: "באיזו אות מתחילה המילה כלב?", hint: "הַמִּלָּה כֶּ-לֶב מַתְחִילָה בָּאוֹת כ'!" },
+        { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 👑 מֶלֶךְ?", opts: ["נ", "מ", "ס", "פ"], ans: "מ", sp: "באיזו אות מתחילה המילה מלך?", hint: "הַמִּלָּה מֶ-לֶךְ מַתְחִילָה בָּאוֹת מ'!" },
+        { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🐘 פִּיל?", opts: ["פ", "ב", "מ", "ק"], ans: "פ", sp: "באיזו אות מתחילה המילה פיל?", hint: "הַמִּלָּה פִּיל מַתְחִילָה בָּאוֹת פ'!" },
+        { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה ☀️ שֶׁמֶשׁ?", opts: ["ס", "ש", "מ", "א"], ans: "ש", sp: "באיזו אות מתחילה המילה שמש?", hint: "הַמִּלָּה שֶׁ-מֶשׁ מַתְחִילָה בָּאוֹת ש'!" },
+        { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🍎 תַּפּוּחַ?", opts: ["ט", "ת", "פ", "ח"], ans: "ת", sp: "באיזו אות מתחילה המילה תפוח?", hint: "הַמִּלָּה תַּ-פּוּחַ מַתְחִילָה בָּאוֹת ת'!" }
       ],
-                  logic: [
-        { q: "כמה צלעות יש למשולש 🔺 ?", opts: ["2", "3", "4", "5"], ans: "3", sp: "כמה צלעות יש למשולש?", hint: "למשולש יש 3 צלעות ו-3 פינות חדות." },
-        { q: "כמה צלעות שוות יש לריבוע 🟦 ?", opts: ["3", "4", "5", "6"], ans: "4", sp: "כמה צלעות שוות יש לריבוע?", hint: "לריבוע יש 4 צלעות שוות באורכן!" },
-        { q: "כמה פינות יש לעיגול ⚽ ?", opts: ["0", "1", "2", "4"], ans: "0", sp: "כמה פינות יש לעיגול?", hint: "העיגול חלק לגמרי ואין לו אפילו פינה אחת — 0 פינות!" },
-        { q: "מה יוצא דופן: 🍎 תפוח, 🍌 בננה, 👟 נעל, 🍇 ענבים?", opts: ["תפוח", "בננה", "נעל", "ענבים"], ans: "נעל", sp: "מה יוצא דופן: תפוח, בננה, נעל, או ענבים?", hint: "תפוח, בננה וענבים הם פירות טעימים, אבל נעל נועלים על הרגל!" },
-        { q: "מה יוצא דופן: 🐶 כלב, 🐱 חתול, 🐦 ציפור, 🪑 כיסא?", opts: ["כלב", "חתול", "ציפור", "כיסא"], ans: "כיסא", sp: "מה יוצא דופן: כלב, חתול, ציפור, או כיסא?", hint: "כלב, חתול וציפור הם בעלי חיים, וכיסא הוא רהיט!" },
-        { q: "מה בא אחרי יום שני בשבוע?", opts: ["יום ראשון", "יום שלישי", "יום רביעי", "שבת"], ans: "יום שלישי", sp: "מה בא אחרי יום שני בשבוע?", hint: "נספור את ימי השבוע: ראשון, שני, ואחריו בא יום שלישי!" },
-        { q: "איזו חיה גדולה יותר: 🐘 פיל או 🐭 עכבר?", opts: ["פיל", "עכבר", "אותו גודל", "נמלה"], ans: "פיל", sp: "איזו חיה גדולה יותר, פיל או עכבר?", hint: "הפיל ענקי והעכבר קטנטן — הפיל גדול יותר!" }
+      logic: [
+        { q: "כַּמָּה צְלָעוֹת יֵשׁ לַמְּשֻׁלָּשׁ 🔺 ?", opts: ["2", "3", "4", "5"], ans: "3", sp: "כמה צלעות יש למשולש?", hint: "לַמְּשֻׁלָּשׁ יֵשׁ 3 צְלָעוֹת!" },
+        { q: "כַּמָּה צְלָעוֹת שָׁווֹת יֵשׁ לָרִבּוּעַ 🟦 ?", opts: ["3", "4", "5", "6"], ans: "4", sp: "כמה צלעות שוות יש לריבוע?", hint: "לָרִבּוּעַ יֵשׁ 4 צְלָעוֹת שָׁווֹת!" },
+        { q: "כַּמָּה פִּנּוֹת יֵשׁ לָעִגּוּל ⚽ ?", opts: ["0", "1", "2", "4"], ans: "0", sp: "כמה פינות יש לעיגול?", hint: "לָעִגּוּל אֵין פִּנּוֹת בִּכְלָל — 0!" },
+        { q: "מָה יוֹצֵא דֹּפֶן: 🍎 תַּפּוּחַ, 🍌 בָּנָנָה, 👟 נַעַל, 🍇 עֲנָבִים?", opts: ["תַּפּוּחַ", "בָּנָנָה", "נַעַל", "עֲנָבִים"], ans: "נַעַל", sp: "מה יוצא דופן: תפוח, בננה, נעל, או ענבים?", hint: "נַעַל נוֹעֲלִים עַל הָרֶגֶל וְהַשְּׁאָר פֵּרוֹת!" },
+        { q: "אֵיזוֹ חַיָּה גְּדוֹלָה יוֹתֵר: 🐘 פִּיל אוֹ 🐭 עַכְבָּר?", opts: ["פִּיל", "עַכְבָּר", "אוֹתוֹ גֹּדֶל", "נְמָלָה"], ans: "פִּיל", sp: "איזו חיה גדולה יותר, פיל או עכבר?", hint: "הַפִּיל עֲנָקִי וְגָדוֹל יוֹתֵר!" }
       ]
     };
 
-    function generateMathQ() {
-      for (let t = 0; t < 40; t++) {
-        const mode = Math.floor(Math.random() * 4);
-        let q = "", ans = "", sp = "", hint = "", set = new Set();
-        if (mode === 0) {
-          const a = Math.floor(Math.random() * 10) + 1, b = Math.floor(Math.random() * 10) + 1, s = a + b;
-          q = `כמה זה ${a} + ${b} ?`; ans = String(s); sp = `כמה זה ${a} ועוד ${b}?`;
-          hint = `מתחילים מ-${a} ומוסיפים עוד ${b} צעדים קדימה — ומגיעים ל-${s}!`;
-          set.add(ans); while (set.size < 4) set.add(String(Math.max(1, s + Math.floor(Math.random() * 7) - 3)));
-        } else if (mode === 1) {
-          const a = Math.floor(Math.random() * 10) + 5, b = Math.floor(Math.random() * (a - 1)) + 1, d = a - b;
-          q = `כמה זה ${a} - ${b} ?`; ans = String(d); sp = `כמה זה ${a} פחות ${b}?`;
-          hint = `היו ${a} וירדו ${b}. נספור אחורה ${b} צעדים מ-${a} — ונשארו ${d}!`;
-          set.add(ans); while (set.size < 4) set.add(String(Math.max(0, d + Math.floor(Math.random() * 7) - 3)));
-        } else if (mode === 2) {
-          const step = Math.random() < 0.6 ? 1 : 2, st = Math.floor(Math.random() * 10) + 1;
-          const n1 = st, n2 = st + step, n3 = st + step * 2, tar = st + step * 3;
-          q = `מה המספר הבא: ${n1}, ${n2}, ${n3}, __ ?`; ans = String(tar);
-          sp = `מה המספר הבא בסדרה: ${n1}, ${n2}, ${n3}?`;
-          hint = `בכל צעד מוסיפים ${step}! אחרי ${n3} מגיעים ל-${tar}.`;
-          set.add(ans); while (set.size < 4) set.add(String(Math.max(1, tar + Math.floor(Math.random() * 7) - 3)));
-        } else {
-          const a = Math.floor(Math.random() * 18) + 2;
-          let b = Math.floor(Math.random() * 18) + 2; if (b === a) b = a + 1;
-          const big = Math.max(a, b);
-          q = `איזה מספר גדול יותר: ${a} או ${b} ?`; ans = String(big); sp = `איזה מספר גדול יותר, ${a} או ${b}?`;
-          hint = `בספירה מ-1 עד 20, המספר ${big} מגיע אחרי ${Math.min(a, b)} — ולכן ${big} גדול יותר!`;
-          set = new Set([String(a), String(b), String(big + 2), String(Math.max(1, Math.min(a, b) - 1))]);
-          while (set.size < 4) set.add(String(Math.floor(Math.random() * 20) + 1));
-        }
-        if (!usedQuestions.has(q) || t === 39) {
-          usedQuestions.add(q);
-          return { q, opts: Array.from(set).sort(() => Math.random() - 0.5), ans, sp, hint };
-        }
+    const PRIZES = [
+      { icon: "🏅", name: "מֵדַלְיַת הַזָּהָב שֶׁל כִּתָּה א'" },
+      { icon: "🏆", name: "גְּבִיעַ הָאַלּוּפִים" },
+      { icon: "👑", name: "כֶּתֶר מֶלֶךְ הַחֶשְׁבּוֹן" },
+      { icon: "🚀", name: "טִיל הַחָלָל הַמָּהִיר" },
+      { icon: "💎", name: "יַהֲלוֹם הַחָכְמָה" }
+    ];
+
+    function renderTrail() {
+      const box = document.getElementById("trail-steps");
+      const stg = appState.stage;
+      const start = Math.floor((stg - 1) / 6) * 6 + 1;
+      box.innerHTML = "";
+      for (let i = 0; i < 6; i++) {
+        const n = start + i;
+        const d = document.createElement("div");
+        d.className = "t-node" + (n < stg ? " done" : "") + (n === stg ? " current" : "");
+        d.textContent = n < stg ? "✓" : (n === stg ? "🏃" : (n % 3 === 0 ? "⚡" : (n % 2 === 0 ? "🎁" : n)));
+        box.appendChild(d);
       }
     }
-    function nextQuestion() {
-      let item;
-      if (appState.world === "math") {
-        item = generateMathQ();
+
+    function showMilestonePopup(stg) {
+      const modal = document.getElementById("reward-bonus-modal");
+      const act = document.getElementById("rb-actions");
+      if (stg % 3 === 0) {
+        act.style.gridTemplateColumns = "repeat(2, 1fr)";
+        document.getElementById("rb-icon").textContent = "⚡🎯";
+        document.getElementById("rb-title").textContent = "מְשִׂימַת בּוֹנוּס בְּאֶמְצַע הַדֶּרֶךְ!";
+        document.getElementById("rb-body").innerHTML = `פְּתֹר וְקַבֵּל <b>+30 נְקֻדּוֹת בּוֹנוּס</b>:<br><span class="math-ltr" style="margin-top:8px;">10 + 10 = ?</span>`;
+        act.innerHTML = "";
+        ["15", "20", "10", "30"].forEach(o => {
+          const b = document.createElement("button");
+          b.className = "opt-btn"; b.textContent = o;
+          b.onclick = () => {
+            if (o === "20") {
+              appState.score += 30; document.getElementById("hud-score").textContent = appState.score;
+              sayHe(`מצוין ${appState.kidName}! זכית בשלושים נקודות בונוס!`);
+              modal.style.display = "none"; nextQuestion();
+            } else { b.style.background = "#dc2626"; sayHe("נסה שוב כדי לזכות בבונוס!"); }
+          };
+          act.appendChild(b);
+        });
+        modal.style.display = "flex";
+        sayHe("משימת בונוס באמצע הדרך! כמה זה עשר ועוד עשר?");
+      } else if (stg % 2 === 0) {
+        const p = PRIZES[(Math.floor(stg / 2) - 1) % PRIZES.length];
+        earnedPrizes.push(p);
+        document.getElementById("prize-cnt").textContent = earnedPrizes.length;
+        appState.score += 15; document.getElementById("hud-score").textContent = appState.score;
+        act.style.gridTemplateColumns = "1fr";
+        document.getElementById("rb-icon").textContent = p.icon;
+        document.getElementById("rb-title").textContent = "🎁 קִבַּלְתָּ פְּרָס בַּשְּׁבִיל!";
+        document.getElementById("rb-body").innerHTML = `כָּל הַכָּבוֹד <b>${appState.kidName}</b>! זָכִיתָ בְּ:<br><b style="color:#fde047;">${p.name}</b> (+15 נְקֻדּוֹת)`;
+        act.innerHTML = `<button class="big-green-btn" id="rb-ok">✨ מַמְשִׁיכִים בַּשְּׁבִיל</button>`;
+        modal.style.display = "flex";
+        sayHe(`כל הכבוד ${appState.kidName}! התקדמת בשביל וקיבלת פרס: ${p.name}!`);
+        document.getElementById("rb-ok").onclick = () => { modal.style.display = "none"; nextQuestion(); };
       } else {
-        const list = MEGA_BANK[appState.world] || MEGA_BANK.hebrew;
-        const unused = list.filter(x => !usedQuestions.has(x.q));
-        const pool = unused.length ? unused : list;
-        if (!unused.length) list.forEach(x => usedQuestions.delete(x.q));
-        item = pool[Math.floor(Math.random() * pool.length)];
-        usedQuestions.add(item.q);
-      }
-      appState.curQ = item;
-
-      const wNames = { math: "אי החשבון", hebrew: "יער האותיות", logic: "כוכב הצורות" };
-      document.getElementById("hud-world-title").textContent = `${wNames[appState.world]} • שלב ${appState.stage}`;
-      document.getElementById("q-text").innerHTML = String(item.q).replace(/(\d+\s*[+\-×÷=]\s*(?:\d+|_+))/g, '<span class="math-ltr">$1</span>');
-      document.getElementById("hint-panel").style.display = "none";
-
-      const grid = document.getElementById("opts-grid");
-      grid.innerHTML = "";
-      item.opts.forEach(o => {
-        const b = document.createElement("button");
-        b.className = "opt-btn"; b.textContent = o;
-        b.onclick = () => verifyAns(o, b);
-        grid.appendChild(b);
-      });
-      sayHe(item.sp);
-    }
-
-    function verifyAns(val, btn) {
-      const hintBox = document.getElementById("hint-panel");
-      if (val === appState.curQ.ans) {
-        playClap();
-        btn.style.background = "#16a34a"; btn.style.borderColor = "#fff";
-        appState.score += 10; appState.stage += 1; appState.jumpTime = 1.2;
-        document.getElementById("hud-score").textContent = appState.score;
-        document.getElementById("hud-stage").textContent = appState.stage;
-        hintBox.style.display = "none";
-        setTimeout(() => sayHe(`וואו, כל הכבוד ${appState.kidName}! תשובה מדהימה, עלית שלב!`), 400);
-        setTimeout(nextQuestion, 1800);
-      } else {
-        btn.style.background = "#dc2626";
-        hintBox.style.display = "block";
-        hintBox.innerHTML = `💡 <b>לא נורא ${appState.kidName}! בוא נבין יחד:</b><br>${appState.curQ.hint}`;
-        sayHe(`לא נורא ${appState.kidName}, בוא ננסה יחד. ` + appState.curQ.hint);
-      }
-    }
-
-    document.querySelectorAll(".pet-card").forEach(c => {
-      c.onclick = () => {
-        document.querySelectorAll(".pet-card").forEach(x => x.classList.remove("selected"));
-        c.classList.add("selected");
-        appState.pet = c.dataset.pet;
-      };
-    });
-
-    document.getElementById("btn-enter-world").onclick = () => {
-      document.getElementById("screen-pets").style.display = "none";
-      const titles = { dog: "🐶 שוקו הכלבלב", cat: "🐱 מיצי החתלתול", bunny: "🐰 שלג הארנבון" };
-      document.getElementById("hud-pet-name").textContent = titles[appState.pet];
-      if (typeof window.setPetModel3D === "function") window.setPetModel3D(appState.pet);
-      nextQuestion();
-    };
-
-    document.getElementById("btn-speak-q").onclick = () => { if (appState.curQ) sayHe(appState.curQ.sp); };
-
-    document.querySelectorAll(".w-btn").forEach(b => {
-      b.onclick = () => {
-        document.querySelectorAll(".w-btn").forEach(x => x.classList.remove("active"));
-        b.classList.add("active");
-        appState.world = b.dataset.world;
         nextQuestion();
-      };
-    });
-
-    setInterval(() => {
-      if (document.getElementById("screen-pets").style.display !== "none" || document.getElementById("screen-register").style.display !== "none") return;
-      appState.food = Math.max(10, appState.food - 4);
-      appState.happy = Math.max(10, appState.happy - 3);
-      document.getElementById("bar-food").style.width = appState.food + "%";
-      document.getElementById("bar-happy").style.width = appState.happy + "%";
-      const cry = document.getElementById("pet-cry");
-      if (appState.food < 40 || appState.happy < 40) {
-        cry.style.display = "block";
-        cry.textContent = appState.food < 40 ? "😢 הבטן מקרקרת! תן לי אוכל..." : "💧 אני צמא! תן לי מים וליטוף...";
-      } else { cry.style.display = "none"; }
-    }, 5000);
-
-    document.getElementById("do-feed").onclick = () => {
-      appState.food = Math.min(100, appState.food + 35); appState.score += 5;
-      document.getElementById("bar-food").style.width = appState.food + "%";
-      document.getElementById("hud-score").textContent = appState.score;
-      document.getElementById("pet-cry").style.display = "none";
-      sayHe(`יאמי! איזה טעים! תודה ${appState.kidName}!`);
-    };
-    document.getElementById("do-water").onclick = () => {
-      appState.happy = Math.min(100, appState.happy + 35); appState.score += 5; appState.jumpTime = 0.9;
-      document.getElementById("bar-happy").style.width = appState.happy + "%";
-      document.getElementById("hud-score").textContent = appState.score;
-      document.getElementById("pet-cry").style.display = "none";
-      sayHe("איזה מים מרעננים! אני שמח!");
-    };
-    document.getElementById("do-pet").onclick = () => {
-      appState.happy = Math.min(100, appState.happy + 25); appState.jumpTime = 1.0;
-      document.getElementById("bar-happy").style.width = appState.happy + "%";
-      sayHe(`איזה כיף! אני אוהב אותך ${appState.kidName}!`);
-    };
-          const LESSONS = {
-      math: [
-        { t: "שיעור 1: חיבור עם תפוחים 🍎", v: "🍎🍎🍎 + 🍎🍎 = 5", d: "שמים 3 תפוחים ועוד 2 תפוחים, וסופרים את כולם יחד: 1, 2, 3, 4, 5!", s: "בוא נלמד לחבר שלוש ועוד שתיים! נספור יחד: אחת, שתיים, שלוש, ארבע, חמש!" },
-        { t: "שיעור 2: חברים של 10 ✋✋", v: "✋ (5) + ✋ (5) = 10", d: "לכל יד יש 5 אצבעות. 5 ועוד 5 שווה 10! גם 6 ועוד 4 שווה 10.", s: "בכל יד יש חמש אצבעות, ויחד חמש ועוד חמש שווה עשר!" }
-      ],
-      letters: [
-        { t: "שיעור 1: האות א' (אָלֶף) 🦁", v: "א — אַרְיֵה 🦁 | אֲבַטִּיחַ 🍉", d: "האות א' היא הראשונה באלף-בית! היא מתחילה מילים כמו אַרְיֵה וְאֲבַטִּיחַ.", s: "האות אלף מתחילה מילים כמו אריה ואבטיח!" },
-        { t: "שיעור 2: האות ב' (בֵּית) 🏠", v: "בּ — בַּיִת 🏠 | בָּנָנָה 🍌", d: "האות ב' עם נקודה באמצע נשמעת בּ, כמו בַּיִת וּבָנָנָה.", s: "האות בית עם נקודה באמצע נשמעת ב, כמו בית ובננה!" }
-      ],
-      reading: [
-        { t: "שיעור 1: מחברים הברות — שָׁ-לוֹם", v: "שָׁ + לוֹם = שָׁלוֹם 👋", d: "מחלקים את המילה לשניים: קודם שָׁ, אחר כך לוֹם — וביחד: שָׁלוֹם!", s: "נחלק את המילה לשניים: שא, לום. ביחד: שלום!" }
-      ],
-      shapes: [
-        { t: "שיעור 1: מְשֻׁלָּשׁ וְרִבּוּעַ 🔺🟦", v: "🔺 משולש (3) | 🟦 ריבוע (4)", d: "למשולש יש 3 צלעות ו-3 פינות. לריבוע יש 4 צלעות שוות!", s: "למשולש יש שלוש צלעות, ולריבוע יש ארבע צלעות שוות!" }
-      ]
-    };
-    let tCat = "math", tIdx = 0;
-    function showLesson() {
-      const it = LESSONS[tCat][tIdx % LESSONS[tCat].length];
-      document.getElementById("t-title").textContent = it.t;
-      document.getElementById("t-visual").textContent = it.v;
-      document.getElementById("t-desc").textContent = it.d;
-      sayHe(it.s);
+      }
     }
-    document.getElementById("open-tutor").onclick = () => { document.getElementById("modal-tutor").style.display = "block"; showLesson(); };
-    document.getElementById("close-tutor").onclick = () => { document.getElementById("modal-tutor").style.display = "none"; window.speechSynthesis.cancel(); };
-    document.querySelectorAll(".cat-tab").forEach(b => {
-      b.onclick = () => {
-        document.querySelectorAll(".cat-tab").forEach(x => x.classList.remove("active"));
-        b.classList.add("active"); tCat = b.dataset.tcat; tIdx = 0; showLesson();
-      };
-    });
-    document.getElementById("t-replay").onclick = showLesson;
-    document.getElementById("t-next").onclick = () => { tIdx++; showLesson(); };
-          document.getElementById("open-games").onclick = () => { document.getElementById("modal-games").style.display = "block"; playBalloons(); };
-    document.getElementById("close-games").onclick = () => document.getElementById("modal-games").style.display = "none";
-    document.getElementById("open-guide").onclick = () => { document.getElementById("modal-guide").style.display = "block"; sayHe("ברוכים הבאים להדרכה!"); };
-    document.getElementById("close-guide").onclick = () => document.getElementById("modal-guide").style.display = "none";
-    document.getElementById("install-phone").onclick = () => alert("📲 להתקנה על מסך הבית בטלפון:\nלחצו בדפדפן למעלה על 3 הנקודות (⋮) ⬅️ ובחרו 'הוספה למסך הבית'!");
 
-    function playBalloons() {
-      const box = document.getElementById("games-stage");
-      const target = Math.floor(Math.random() * 9) + 1;
-      const cols = ["#ef4444", "#3b82f6", "#10b981", "#f59e0b", "#a855f7"];
-      let arr = [target];
-      while (arr.length < 5) { const r = Math.floor(Math.random() * 10) + 1; if (!arr.includes(r)) arr.push(r); }
-      arr.sort(() => Math.random() - 0.5);
-      box.innerHTML = `<div style="font-size:18px;font-weight:900;color:#fde047;margin-bottom:8px;">פוצצו את הבלון עם המספר: <span style="font-size:26px;">${target}</span></div>` +
-        arr.map((n, i) => `<button class="balloon" style="background:${cols[i]};" onclick="popBal(${n},${target})">${n}</button>`).join("");
-      sayHe("פוצצו את הבלון עם המספר " + target);
-    }
-    window.popBal = (n, t) => {
-      if (n === t) { playClap(); appState.score += 10; document.getElementById("hud-score").textContent = appState.score; sayHe("בום! כל הכבוד!"); playBalloons(); }
-      else { sayHe("זה " + n + ", חפשו את " + t); }
+    document.getElementById("btn-show-prizes").onclick = () => {
+      const modal = document.getElementById("reward-bonus-modal");
+      const act = document.getElementById("rb-actions");
+      act.style.gridTemplateColumns = "1fr";
+      document.getElementById("rb-icon").textContent = "🏆✨";
+      document.getElementById("rb-title").textContent = "אֲרוֹן הַפְּרָסִים שֶׁלְּךָ";
+      document.getElementById("rb-body").innerHTML = earnedPrizes.length
+        ? earnedPrizes.map(p => `<div style="margin:5px 0;">${p.icon} <b>${p.name}</b></div>`).join("")
+        : "הִתְקַדֵּם בַּשְּׁבִיל כְּדֵי לֶאֱסֹף פְּרָסִים!";
+      act.innerHTML = `<button class="big-green-btn" id="rb-cls">סְגֹר</button>`;
+      modal.style.display = "flex";
+      document.getElementById("rb-cls").onclick = () => { modal.style.display = "none"; };
     };
-    document.getElementById("g-balloons").onclick = playBalloons;
-
-    document.getElementById("g-apples").onclick = () => {
+          document.getElementById("g-apples").onclick = () => {
       const box = document.getElementById("games-stage");
       const cnt = Math.floor(Math.random() * 7) + 2;
-      box.innerHTML = `<div style="font-size:18px;font-weight:900;color:#4ade80;">כמה תפוחים יש?</div><div style="font-size:32px;margin:10px 0;">${"🍎 ".repeat(cnt)}</div>` +
-        [cnt - 1, cnt, cnt + 1].sort(() => Math.random() - 0.5).map(o =>
-          `<button class="opt-btn" style="margin:4px;min-width:65px;" onclick="if(${o}===${cnt}){playClap();appState.score+=10;document.getElementById('hud-score').textContent=appState.score;sayHe('מעולה! ספרת נכון!');document.getElementById('g-apples').click();}else{sayHe('נספור שוב לאט!');}">${o}</button>`
-        ).join("");
+      const opts = [cnt - 1, cnt, cnt + 1].sort(() => Math.random() - 0.5);
+      box.innerHTML = `<div style="font-size:20px;font-weight:700;color:#4ade80;">כַּמָּה תַּפּוּחִים יֵשׁ?</div><div style="font-size:32px;margin:10px 0;">${"🍎 ".repeat(cnt)}</div>` +
+        opts.map(o => `<button class="opt-btn" style="margin:4px;min-width:65px;" onclick="checkApples(${o},${cnt})">${o}</button>`).join("");
       sayHe("כמה תפוחים יש?");
+    };
+
+    window.checkApples = (chosen, target) => {
+      if (chosen === target) {
+        appState.score += 10;
+        document.getElementById("hud-score").textContent = appState.score;
+        sayHe("מצוין! ספרת נכון!");
+        document.getElementById("g-apples").click();
+      } else {
+        sayHe("נספור שוב לאט!");
+      }
     };
 
     document.getElementById("g-memory").onclick = () => {
@@ -584,23 +564,32 @@
       const pairs = ["🐶", "🐱", "🍎", "⭐"];
       const deck = [...pairs, ...pairs].sort(() => Math.random() - 0.5);
       let openCards = [];
-      box.innerHTML = `<div style="font-size:17px;font-weight:900;color:#c4b5fd;">מצאו את הזוגות הזהים!</div><div class="mem-grid" id="mem-grid"></div>`;
+      box.innerHTML = `<div style="font-size:19px;font-weight:700;color:#c4b5fd;">מִצְאוּ אֶת הַזּוּגוֹת הַזֵּהִים!</div><div class="mem-grid" id="mem-grid"></div>`;
       const mg = document.getElementById("mem-grid");
       deck.forEach(sym => {
         const b = document.createElement("button");
-        b.className = "mem-card"; b.textContent = "❓";
+        b.className = "mem-card";
+        b.textContent = "❓";
         b.onclick = () => {
           if (b.dataset.done || openCards.length === 2 || openCards.includes(b)) return;
-          b.textContent = sym; openCards.push(b);
+          b.textContent = sym;
+          openCards.push(b);
           if (openCards.length === 2) {
             if (openCards[0].textContent === openCards[1].textContent) {
-              playClap();
-              openCards[0].dataset.done = "1"; openCards[1].dataset.done = "1";
-              openCards[0].style.background = "#16a34a"; openCards[1].style.background = "#16a34a";
-              appState.score += 10; document.getElementById("hud-score").textContent = appState.score;
-              sayHe("יופי! מצאת זוג!"); openCards = [];
+              openCards[0].dataset.done = "1";
+              openCards[1].dataset.done = "1";
+              openCards[0].style.background = "#16a34a";
+              openCards[1].style.background = "#16a34a";
+              appState.score += 10;
+              document.getElementById("hud-score").textContent = appState.score;
+              sayHe("כל הכבוד! מצאת זוג!");
+              openCards = [];
             } else {
-              setTimeout(() => { openCards[0].textContent = "❓"; openCards[1].textContent = "❓"; openCards = []; }, 700);
+              setTimeout(() => {
+                openCards[0].textContent = "❓";
+                openCards[1].textContent = "❓";
+                openCards = [];
+              }, 700);
             }
           }
         };
@@ -610,126 +599,71 @@
     };
           (function load3D() {
       const s = document.createElement("script");
-      s.src = atob("aHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvdGhyZWUuanMvcjEyOC90aHJlZS5taW4uanM=");
-      s.onload = () => start3DScene();
+      s.src = "https://cloudflare.com";
+      s.onload = () => {
+        const canvas = document.getElementById("scene-canvas");
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x38bdf8);
+        const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+        camera.position.set(0, 5.5, 11);
+
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x15803d, 0.95));
+        const island = new THREE.Mesh(
+          new THREE.CylinderGeometry(36, 32, 3, 48),
+          new THREE.MeshStandardMaterial({ color: 0x4ade80 })
+        );
+        island.position.y = -1.5;
+        scene.add(island);
+
+        const kid = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 1.4, 24), new THREE.MeshStandardMaterial({ color: 0x3b82f6 }));
+        body.position.y = 0.85;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 24), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
+        head.position.y = 2.05;
+        kid.add(body, head);
+        kid.position.set(-1.2, 0, 3);
+        scene.add(kid);
+
+        const petGroup = new THREE.Group();
+        petGroup.position.set(1.4, 0, 3.2);
+        scene.add(petGroup);
+
+        window.setPetModel3D = function(type) {
+          while (petGroup.children.length) petGroup.remove(petGroup.children[0]);
+          const colors = { dog: 0xd97706, cat: 0xf97316, bunny: 0xf8fafc };
+          const mat = new THREE.MeshStandardMaterial({ color: colors[type] || 0xd97706 });
+          const pb = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 24), mat);
+          pb.position.y = 0.65;
+          const ph = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 24), mat);
+          ph.position.set(0, 1.25, 0.45);
+          petGroup.add(pb, ph);
+        };
+        window.setPetModel3D("dog");
+
+        const clock = new THREE.Clock();
+        (function anim() {
+          requestAnimationFrame(anim);
+          const dt = clock.getDelta(), t = clock.elapsedTime;
+          if (appState.jumpTime > 0) {
+            appState.jumpTime = Math.max(0, appState.jumpTime - dt);
+            kid.position.y = Math.abs(Math.sin(t * 14)) * 1.4;
+            petGroup.position.y = Math.abs(Math.sin(t * 14)) * 1.5;
+          } else {
+            kid.position.y = Math.abs(Math.sin(t * 2.5)) * 0.08;
+            petGroup.position.y = Math.abs(Math.sin(t * 3.2)) * 0.12;
+          }
+          camera.lookAt(0, 1.5, 2);
+          renderer.render(scene, camera);
+        })();
+      };
       document.head.appendChild(s);
     })();
-
-    function start3DScene() {
-      const canvas = document.getElementById("scene-canvas");
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x38bdf8);
-      scene.fog = new THREE.Fog(0xbae6fd, 35, 130);
-
-      const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
-      camera.position.set(0, 5.5, 11);
-
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x15803d, 0.95));
-      const sun = new THREE.DirectionalLight(0xfffbeb, 1.1);
-      sun.position.set(20, 40, 20);
-      scene.add(sun);
-
-      const island = new THREE.Mesh(
-        new THREE.CylinderGeometry(36, 32, 3, 48),
-        new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.75 })
-      );
-      island.position.y = -1.5;
-      scene.add(island);
-
-      const stepColors = [0xfacc15, 0xf472b6, 0x38bdf8, 0xa78bfa, 0xfb923c];
-      for (let i = 0; i < 14; i++) {
-        const pad = new THREE.Mesh(
-          new THREE.CylinderGeometry(1.4, 1.5, 0.25, 24),
-          new THREE.MeshStandardMaterial({ color: stepColors[i % stepColors.length], roughness: 0.4 })
-        );
-        pad.position.set(Math.sin(i * 0.55) * 4.5, 0.12, 4 - i * 3.2);
-        scene.add(pad);
-      }
-
-      for (let i = 0; i < 24; i++) {
-        const ang = (i / 24) * Math.PI * 2, dist = 16 + (i % 3) * 5;
-        const tree = new THREE.Group();
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 2.8, 16), new THREE.MeshStandardMaterial({ color: 0x92400e }));
-        trunk.position.y = 1.4;
-        const crown = new THREE.Mesh(new THREE.SphereGeometry(2.1, 20, 20), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.6 }));
-        crown.position.y = 3.6;
-        tree.add(trunk, crown); tree.position.set(Math.cos(ang) * dist, 0, Math.sin(ang) * dist);
-        scene.add(tree);
-      }
-
-      const kid = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 1.4, 24), new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.4 }));
-      body.position.y = 0.85;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 24), new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.4 }));
-      head.position.y = 2.05;
-      const hat = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.9, 24), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-      hat.position.y = 2.75;
-      kid.add(body, head, hat); kid.position.set(-1.2, 0, 3);
-      scene.add(kid);
-
-      const petGroup = new THREE.Group();
-      petGroup.position.set(1.4, 0, 3.2);
-      scene.add(petGroup);
-
-      window.setPetModel3D = function(type) {
-        while (petGroup.children.length) petGroup.remove(petGroup.children[0]);
-        const colors = { dog: 0xd97706, cat: 0xf97316, bunny: 0xf8fafc };
-        const mat = new THREE.MeshStandardMaterial({ color: colors[type] || 0xd97706, roughness: 0.45 });
-        const pBody = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 24), mat);
-        pBody.scale.set(0.9, 0.85, 1.25); pBody.position.y = 0.65;
-        const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 24), mat);
-        pHead.position.set(0, 1.25, 0.45);
-        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
-        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), eyeMat);
-        eyeL.position.set(-0.2, 1.32, 0.9);
-        const eyeR = eyeL.clone(); eyeR.position.x = 0.2;
-        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), new THREE.MeshBasicMaterial({ color: 0xec4899 }));
-        nose.position.set(0, 1.18, 0.96);
-        petGroup.add(pBody, pHead, eyeL, eyeR, nose);
-
-        if (type === "bunny") {
-          const earGeo = new THREE.CylinderGeometry(0.11, 0.14, 0.85, 16);
-          const eL = new THREE.Mesh(earGeo, mat); eL.position.set(-0.22, 1.95, 0.35);
-          const eR = new THREE.Mesh(earGeo, mat); eR.position.set(0.22, 1.95, 0.35);
-          petGroup.add(eL, eR);
-        } else {
-          const earGeo = new THREE.ConeGeometry(0.18, 0.42, 16);
-          const eL = new THREE.Mesh(earGeo, mat); eL.position.set(-0.28, 1.72, 0.4);
-          const eR = new THREE.Mesh(earGeo, mat); eR.position.set(0.28, 1.72, 0.4);
-          petGroup.add(eL, eR);
-        }
-      };
-      window.setPetModel3D("dog");
-
-      const clock = new THREE.Clock();
-      function animate() {
-        requestAnimationFrame(animate);
-        const dt = clock.getDelta(), t = clock.elapsedTime;
-        kid.position.y = Math.abs(Math.sin(t * 2.5)) * 0.08;
-        if (appState.jumpTime > 0) {
-          appState.jumpTime = Math.max(0, appState.jumpTime - dt);
-          kid.position.y = Math.abs(Math.sin(t * 14)) * 1.4;
-          petGroup.position.y = Math.abs(Math.sin(t * 14 + 0.5)) * 1.5;
-          petGroup.rotation.y += 0.18;
-        } else {
-          petGroup.position.y = Math.abs(Math.sin(t * 3.2)) * 0.12;
-          petGroup.rotation.y = Math.sin(t * 1.5) * 0.25;
-        }
-        camera.lookAt(0, 1.5, 2);
-        renderer.render(scene, camera);
-      }
-
-      window.addEventListener("resize", () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      });
-      animate();
-    }
   </script>
 </body>
 </html>
+
+            
