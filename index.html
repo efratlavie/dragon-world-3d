@@ -1167,6 +1167,325 @@
   }
 })();
 </script>
+  <!-- === LIVE ANIMATED GAME WORLD (FIXES BLACK SCREEN 100% OFFLINE-SAFE) === -->
+<script>
+(function initLiveGameWorld() {
+  const canvas = document.getElementById("scene-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  const clouds = [
+    { x: 120, y: 90, s: 1.1 },
+    { x: 450, y: 130, s: 0.85 },
+    { x: 820, y: 75, s: 1.25 }
+  ];
+
+  const padColors = ["#facc15", "#f472b6", "#38bdf8", "#a78bfa", "#fb923c", "#4ade80"];
+
+  function drawWorld(time) {
+    const w = canvas.width, h = canvas.height;
+    const t = time * 0.001;
+
+    // 1. שמיים ושמש מחייכת
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+    sky.addColorStop(0, "#0284c7");
+    sky.addColorStop(1, "#bae6fd");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.arc(w * 0.85, h * 0.16, 42, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. עננים נעים בשמיים
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    clouds.forEach(c => {
+      c.x += 0.35;
+      if (c.x > w + 120) c.x = -120;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 26 * c.s, 0, Math.PI * 2);
+      ctx.arc(c.x + 24 * c.s, c.y - 8 * c.s, 32 * c.s, 0, Math.PI * 2);
+      ctx.arc(c.x + 52 * c.s, c.y, 24 * c.s, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 3. האי הירוק והגבעות
+    ctx.fillStyle = "#16a34a";
+    ctx.beginPath();
+    ctx.ellipse(w * 0.5, h * 0.64, w * 0.75, h * 0.28, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#4ade80";
+    ctx.beginPath();
+    ctx.ellipse(w * 0.5, h * 0.72, w * 0.85, h * 0.36, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4. שביל ההרפתקאות הצבעוני לאורך המסך
+    const stg = (window.appState && window.appState.stage) || 1;
+    for (let i = 0; i < 8; i++) {
+      const px = w * 0.5 + Math.sin(i * 0.8 + stg * 0.3) * (w * 0.16);
+      const py = h * 0.54 - i * (h * 0.035);
+      const r = 34 - i * 2.5;
+      ctx.fillStyle = padColors[(i + stg) % padColors.length];
+      ctx.beginPath();
+      ctx.ellipse(px, py, r, r * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    // 5. עצים צבעוניים משני צידי השביל
+    [0.14, 0.86].forEach((side, idx) => {
+      const tx = w * side, ty = h * 0.48;
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(tx - 10, ty, 20, 48);
+      ctx.fillStyle = idx === 0 ? "#15803d" : "#22c55e";
+      ctx.beginPath();
+      ctx.arc(tx, ty - 12, 38, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 6. הדמות של הילד והחיה המלווה (קופצות בהתלהבות כשמצליחים!)
+    const jumpOffset = ((window.appState && window.appState.jumpTime) > 0)
+      ? Math.abs(Math.sin(t * 16)) * 38
+      : Math.abs(Math.sin(t * 3.5)) * 6;
+
+    const petMap = { dog: "🐶", cat: "🐱", bunny: "🐰" };
+    const petEmoji = petMap[(window.appState && window.appState.pet) || "dog"] || "🐶";
+
+    ctx.font = "54px serif";
+    ctx.textAlign = "center";
+    ctx.fillText("🧒", w * 0.44, h * 0.52 - jumpOffset);
+    ctx.fillText(petEmoji, w * 0.56, h * 0.53 - jumpOffset * 1.15);
+
+    requestAnimationFrame(drawWorld);
+  }
+  requestAnimationFrame(drawWorld);
+})();
+</script>
+  <!-- === VICTORY STICKER ALBUM, SERIES COINS & VIP SHOP === -->
+<style>
+  .album-btn {
+    background: linear-gradient(180deg, #fbbf24, #d97706) !important;
+    color: #111827 !important;
+    border: 2px solid #ffffff !important;
+    border-radius: 999px !important;
+    padding: 6px 12px !important;
+    font-weight: 700 !important;
+    font-size: 16px !important;
+    cursor: pointer !important;
+  }
+  .series-box {
+    background: #1e293b;
+    border: 2px solid #38bdf8;
+    border-radius: 16px;
+    padding: 10px;
+    margin-bottom: 10px;
+    text-align: right;
+  }
+  .stickers-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .sticker-slot {
+    height: 64px;
+    border-radius: 14px;
+    border: 2px dashed #64748b;
+    background: #0f172a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    cursor: pointer;
+  }
+  .sticker-slot.ready {
+    border: 2.5px solid #facc15;
+    background: #1e3a8a;
+    animation: pulseSticker 1s infinite;
+  }
+  .sticker-slot.glued {
+    border: 2.5px solid #4ade80;
+    background: #064e3b;
+  }
+  @keyframes pulseSticker {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+</style>
+
+<div class="modal-bg" id="modal-album" style="z-index:135;">
+  <div class="modal-box" style="border-color:#facc15;max-width:580px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:23px;font-weight:700;color:#fde047;">📒 אַלְבּוֹם הַנִּצָּחוֹן וְחָנוּת VIP</span>
+      <button id="close-album" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:34px;height:34px;font-weight:700;cursor:pointer;">✕</button>
+    </div>
+
+    <div style="background:#0f172a;border:2px solid #facc15;border-radius:14px;padding:8px 12px;margin:10px 0;display:flex;justify-content:space-between;align-items:center;font-size:18px;">
+      <span>🪙 הַמַּטְבְּעוֹת שֶׁלְּךָ: <b id="album-coins" style="color:#fde047;">20</b></span>
+      <span style="font-size:15px;color:#93c5fd;">הַדְבֵּק מַדְבֵּקוֹת וְהַשְׁלֵם סִדְרָה לְ-+50 🪙!</span>
+    </div>
+
+    <div id="album-series-list"></div>
+
+    <div style="background:linear-gradient(90deg,#312e81,#1e1b4b);border:2px solid #a78bfa;border-radius:16px;padding:10px;margin-top:8px;">
+      <div style="font-size:19px;font-weight:700;color:#c4b5fd;margin-bottom:6px;">👑 חָנוּת VIP — קְנֵה שִׁדְרוּגִים עִם הַמַּטְבְּעוֹת שֶׁלְּךָ:</div>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+        <button id="buy-vip-skip" class="nav-btn tutor" style="padding:10px;font-size:16px;">🚀 קְפִיצָה +3 שְׁלָבִים (40 🪙)</button>
+        <button id="buy-vip-score" class="nav-btn games" style="padding:10px;font-size:16px;">⭐ חֲבִילַת +100 נְקֻדּוֹת (30 🪙)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initStickerAlbumAndVIP() {
+  const SERIES = [
+    { id: "animals", title: "🐾 סִדְרָה 1: חַיּוֹת מְתוּקוֹת", stickers: ["🐶", "🐱", "🐰", "🦁"], rewarded: false },
+    { id: "space",   title: "🚀 סִדְרָה 2: חָלָל וְכוֹכָבִים", stickers: ["🚀", "🛸", "🌟", "🌙"], rewarded: false },
+    { id: "fruits",  title: "🍎 סִדְרָה 3: מַמְלֶכֶת הַפֵּרוֹת", stickers: ["🍎", "🍌", "🍓", "🍉"], rewarded: false }
+  ];
+
+  let coins = 20;
+  // מדבקות שנצברו ומחכות להדבקה + מדבקות שכבר הודבקו
+  const unlockedSet = new Set(["🐶"]);
+  const gluedSet = new Set();
+  let lastStageSeen = 1;
+
+  // הוספת כפתור האלבום והמטבעות לסרגל העליון
+  const nav = document.querySelector(".nav-pills");
+  if (nav && !document.getElementById("open-album")) {
+    const btn = document.createElement("button");
+    btn.id = "open-album";
+    btn.className = "album-btn";
+    btn.innerHTML = `📒 אַלְבּוֹם (<span id="hud-coins">20</span> 🪙)`;
+    nav.insertBefore(btn, nav.firstChild);
+  }
+
+  function updateCoinUI() {
+    const c1 = document.getElementById("hud-coins");
+    const c2 = document.getElementById("album-coins");
+    if (c1) c1.textContent = coins;
+    if (c2) c2.textContent = coins;
+  }
+
+  function renderAlbum() {
+    updateCoinUI();
+    const wrap = document.getElementById("album-series-list");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+
+    SERIES.forEach(ser => {
+      const box = document.createElement("div");
+      box.className = "series-box";
+      const doneCount = ser.stickers.filter(s => gluedSet.has(s)).length;
+      box.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;">
+        <span>${ser.title}</span>
+        <span style="color:#4ade80;">${doneCount}/4 מֻדְבָּקוֹת</span>
+      </div>`;
+
+      const row = document.createElement("div");
+      row.className = "stickers-row";
+      ser.stickers.forEach(sym => {
+        const slot = document.createElement("div");
+        const isGlued = gluedSet.has(sym);
+        const isReady = unlockedSet.has(sym) && !isGlued;
+
+        slot.className = "sticker-slot" + (isGlued ? " glued" : (isReady ? " ready" : ""));
+        if (isGlued) {
+          slot.innerHTML = `<span>${sym}</span><span style="font-size:11px;color:#86efac;">מֻדְבָּק ✓</span>`;
+        } else if (isReady) {
+          slot.innerHTML = `<span>${sym}</span><span style="font-size:11px;color:#fde047;">לְחַץ לְהַדְבִּיק!</span>`;
+          slot.onclick = () => {
+            gluedSet.add(sym);
+            if (typeof window.sayHe === "function") window.sayHe("איזה יופי! הדבקת מדבקה חדשה באלבום הניצחון!");
+            // בדיקה אם הסדרה הושלמה
+            if (!ser.rewarded && ser.stickers.every(x => gluedSet.has(x))) {
+              ser.rewarded = true;
+              coins += 50;
+              if (typeof window.sayHe === "function") window.sayHe("וואו! השלמת סדרה שלמה באלבום וזכית בחמישים מטבעות זהב!");
+            }
+            renderAlbum();
+          };
+        } else {
+          slot.innerHTML = `<span style="opacity:0.25;">❓</span><span style="font-size:11px;color:#64748b;">נָעוּל</span>`;
+        }
+        row.appendChild(slot);
+      });
+      box.appendChild(row);
+      wrap.appendChild(box);
+    });
+  }
+
+  document.getElementById("open-album").onclick = () => {
+    document.getElementById("modal-album").style.display = "block";
+    renderAlbum();
+  };
+  document.getElementById("close-album").onclick = () => {
+    document.getElementById("modal-album").style.display = "none";
+  };
+
+  // קניות VIP במטבעות
+  document.getElementById("buy-vip-skip").onclick = () => {
+    if (coins < 40) {
+      if (typeof window.sayHe === "function") window.sayHe("צריך ארבעים מטבעות! הדבק עוד מדבקות והשלם סדרות.");
+      return;
+    }
+    coins -= 40;
+    if (window.appState) {
+      window.appState.stage += 3;
+      window.appState.jumpTime = 1.5;
+      const stEl = document.getElementById("hud-stage");
+      if (stEl) stEl.textContent = window.appState.stage;
+    }
+    renderAlbum();
+    if (typeof window.sayHe === "function") window.sayHe("קנית שדרוג וי איי פי! קפצת שלושה שלבים קדימה במסלול!");
+  };
+
+  document.getElementById("buy-vip-score").onclick = () => {
+    if (coins < 30) {
+      if (typeof window.sayHe === "function") window.sayHe("צריך שלושים מטבעות! השלם סדרת מדבקות כדי לזכות במטבעות.");
+      return;
+    }
+    coins -= 30;
+    if (window.appState) {
+      window.appState.score += 100;
+      const scEl = document.getElementById("hud-score");
+      if (scEl) scEl.textContent = window.appState.score;
+    }
+    renderAlbum();
+    if (typeof window.sayHe === "function") window.sayHe("מדהים! קיבלת מאה נקודות וי איי פי!");
+  };
+
+  // בכל התקדמות שלב פותח מדבקה חדשה לאלבום + נותן מטבעות
+  const allStickers = SERIES.flatMap(s => s.stickers);
+  setInterval(() => {
+    const stg = (window.appState && window.appState.stage) || 1;
+    if (stg > lastStageSeen) {
+      lastStageSeen = stg;
+      coins += 5;
+      const locked = allStickers.filter(s => !unlockedSet.has(s));
+      if (locked.length) {
+        const newSticker = locked[0];
+        unlockedSet.add(newSticker);
+      }
+      updateCoinUI();
+    }
+  }, 500);
+})();
+</script>
+  
   
 </body>
 </html>
