@@ -3,141 +3,202 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>עולם הדרקונים 3D - אימוץ, ציד והרפתקאות</title>
+  <meta name="theme-color" content="#0b0f19" />
+  <title>ממלכת הדרקונים 3D - חוויה מוחשית</title>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: Arial, sans-serif; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #090d16; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #090d16; color: #fff; }
     #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-    .hud-top {
-      position: fixed; top: 10px; right: 10px; left: 10px; z-index: 20;
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
-      pointer-events: none;
+    .rpg-top {
+      position: fixed; top: 8px; right: 8px; left: 8px; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none;
     }
-    .hud-pill {
-      pointer-events: auto; background: rgba(15, 23, 42, 0.88);
-      border: 2px solid #f59e0b; border-radius: 999px;
-      padding: 6px 14px; color: #fff; font-weight: 800; font-size: 13.5px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.6); display: flex; align-items: center; gap: 8px;
+    .profile-card {
+      pointer-events: auto; display: flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, rgba(15,23,42,0.92), rgba(30,27,75,0.92));
+      border: 2px solid #d4af37; border-radius: 16px; padding: 5px 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.75);
     }
-    .hud-btn {
-      pointer-events: auto; background: linear-gradient(180deg, #fde047, #d97706);
-      color: #111; border: 2px solid #fff; border-radius: 999px;
-      padding: 6px 14px; font-weight: 900; font-size: 13px; cursor: pointer;
-      box-shadow: 0 3px 0 #78350f;
+    .avatar-ring {
+      width: 42px; height: 42px; border-radius: 50%; border: 2.5px solid #ffd700;
+      background: radial-gradient(circle, #f59e0b, #78350f); display: flex; align-items: center; justify-content: center;
+      font-size: 22px; position: relative;
+    }
+    .lvl-tag {
+      position: absolute; bottom: -5px; background: #111827; border: 1px solid #ffd700;
+      color: #ffd700; font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 8px;
+    }
+    .hp-bar { width: 105px; height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 3px; border: 1px solid #475569; }
+    .hp-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #86efac); width: 80%; transition: width 0.25s; }
+    .mp-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); width: 85%; transition: width 0.25s; }
+
+    .currencies { pointer-events: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .curr-pill {
+      background: rgba(15, 23, 42, 0.9); border: 1.5px solid #d4af37; border-radius: 999px;
+      padding: 4px 11px; font-weight: 900; font-size: 13px; display: flex; align-items: center; gap: 5px;
+    }
+    .top-nav-btns { pointer-events: auto; display: flex; gap: 5px; }
+    .nav-icon-btn {
+      background: linear-gradient(180deg, #27272a, #09090b); border: 1.5px solid #d4af37; color: #fde047;
+      border-radius: 10px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer; text-align: center;
     }
 
-    .minimap-wrap {
-      position: fixed; top: 62px; left: 12px; z-index: 20;
-      width: 126px; height: 126px; background: rgba(15, 23, 42, 0.9);
-      border: 2.5px solid #38bdf8; border-radius: 50%; overflow: hidden;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.75);
-    }
-    #minimap-canvas { width: 100%; height: 100%; display: block; }
-    .minimap-label {
-      position: fixed; top: 192px; left: 12px; width: 126px; text-align: center;
-      color: #bae6fd; font-size: 11px; font-weight: 800; z-index: 20; text-shadow: 0 1px 3px #000;
+    .side-menu { position: fixed; top: 72px; right: 10px; z-index: 25; display: flex; flex-direction: column; gap: 6px; }
+    .side-btn {
+      background: linear-gradient(90deg, rgba(15,23,42,0.92), rgba(30,41,59,0.85));
+      border: 1.5px solid #d4af37; border-right: 4px solid #ffd700; color: #fef08a;
+      border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 900; cursor: pointer;
+      display: flex; align-items: center; gap: 6px; box-shadow: 0 3px 10px rgba(0,0,0,0.6);
     }
 
-    .needs-box {
-      position: fixed; top: 62px; right: 12px; z-index: 20;
-      background: rgba(15, 23, 42, 0.86); border: 1.5px solid #a855f7;
-      border-radius: 16px; padding: 8px 12px; color: #fff; font-size: 12px; min-width: 155px;
+    .left-hud { position: fixed; top: 68px; left: 10px; z-index: 25; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .minimap-circle {
+      width: 118px; height: 118px; border-radius: 50%; border: 3px solid #d4af37;
+      background: #0f172a; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.85);
     }
-    .bar-bg { width: 100%; height: 7px; background: #1e293b; border-radius: 99px; margin: 3px 0 6px 0; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.25s; }
+    .quest-panel {
+      background: rgba(15, 23, 42, 0.88); border: 1.5px solid #d4af37; border-radius: 12px;
+      padding: 8px 10px; width: 172px; font-size: 11.5px;
+    }
+    .quest-title { color: #ffd700; font-weight: 900; border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 3px; margin-bottom: 5px; }
 
-    .joystick-zone {
-      position: fixed; bottom: 22px; left: 22px; z-index: 25;
-      width: 110px; height: 110px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.14); border: 2px solid rgba(255, 255, 255, 0.45);
-      touch-action: none;
+    .bottom-hud {
+      position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 30;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(520px, 94vw); pointer-events: none;
     }
-    .joystick-knob {
-      position: absolute; top: 33px; left: 33px; width: 44px; height: 44px; border-radius: 50%;
-      background: radial-gradient(circle, #fde047, #d97706); border: 2px solid #fff; pointer-events: none;
+    .skills-row { pointer-events: auto; display: flex; gap: 8px; align-items: center; }
+    .skill-slot {
+      width: 52px; height: 52px; border-radius: 12px; border: 2px solid #ffd700;
+      background: radial-gradient(circle, #334155, #0f172a); color: #fff; font-size: 22px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.8);
     }
-    .actions-zone { position: fixed; bottom: 22px; right: 16px; z-index: 25; display: flex; flex-direction: column; gap: 8px; }
-    .act-btn {
-      background: linear-gradient(180deg, #3b82f6, #1d4ed8);
-      color: #fff; border: 2px solid #93c5fd; border-radius: 14px;
-      padding: 10px 14px; font-weight: 900; font-size: 13.5px; cursor: pointer;
-      box-shadow: 0 4px 0 #1e3a8a;
+    .skill-slot.dragon-call { width: 60px; height: 60px; border-radius: 50%; border: 3px solid #fde047; background: radial-gradient(circle, #b45309, #451a03); font-size: 26px; }
+    .exp-wrap {
+      width: 100%; height: 14px; background: rgba(15,23,42,0.92); border: 1.5px solid #d4af37;
+      border-radius: 999px; overflow: hidden; position: relative;
     }
-    .act-btn.gold { background: linear-gradient(180deg, #f59e0b, #b45309); border-color: #fde047; box-shadow: 0 4px 0 #78350f; }
+    .exp-fill { height: 100%; width: 45%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.3s; }
+    .exp-text { position: absolute; inset: 0; text-align: center; font-size: 10px; font-weight: 900; line-height: 12px; text-shadow: 0 1px 2px #000; }
 
-    #toast-msg {
-      position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.94); border: 2px solid #fde047; color: #fef08a;
-      padding: 8px 18px; border-radius: 999px; font-weight: 900; font-size: 14px;
-      z-index: 30; opacity: 0; transition: opacity 0.25s; pointer-events: none; white-space: nowrap;
+    .joy-pad {
+      position: fixed; bottom: 76px; left: 16px; z-index: 28; width: 105px; height: 105px;
+      border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,215,0,0.5); touch-action: none;
+    }
+    .joy-stick {
+      position: absolute; top: 31px; left: 31px; width: 42px; height: 42px; border-radius: 50%;
+      background: radial-gradient(circle, #fde047, #b45309); border: 2px solid #fff; pointer-events: none;
+    }
+
+    #toast-rpg {
+      position: fixed; top: 75px; left: 50%; transform: translateX(-50%); z-index: 40;
+      background: rgba(15,23,42,0.95); border: 2px solid #ffd700; color: #fef08a;
+      padding: 7px 18px; border-radius: 999px; font-weight: 900; font-size: 13.5px; opacity: 0; transition: opacity 0.25s; pointer-events: none;
     }
   </style>
 </head>
 <body>
-  <div class="hud-top">
-    <div class="hud-pill">
-      <span>💰 ארנק: <b id="ui-coins" style="color:#fde047;">250</b></span>
-      <span>|</span>
-      <span>🐉 דרקון רמה <b id="ui-level" style="color:#38bdf8;">1</b></span>
-      <span>|</span>
-      <span>🥚 ביצים: <b id="ui-eggs" style="color:#f472b6;">0</b></span>
+  <div class="rpg-top">
+    <div class="profile-card">
+      <div class="avatar-ring">🧝‍♀️<span class="lvl-tag" id="ui-lvl">Lv.1</span></div>
+      <div>
+        <div style="font-weight:900;font-size:13.5px;color:#fde047;">אפרת • מאלפת דרקונים</div>
+        <div class="hp-bar"><div class="hp-fill" id="bar-hunger" title="שובע"></div></div>
+        <div class="hp-bar"><div class="mp-fill" id="bar-energy" title="אנרגיה"></div></div>
+      </div>
     </div>
-    <button class="hud-btn" id="btn-install-app">📲 התקן לטלפון</button>
+
+    <div class="currencies">
+      <div class="curr-pill">💰 <span id="ui-coins">250</span></div>
+      <div class="curr-pill">💎 <span id="ui-gems">50</span></div>
+      <div class="curr-pill">🥚 <span id="ui-eggs">1</span></div>
+    </div>
+
+    <div class="top-nav-btns">
+      <button class="nav-icon-btn" id="btn-home">🏠<br>בית</button>
+      <button class="nav-icon-btn" id="btn-install">📲<br>התקן</button>
+    </div>
   </div>
 
-  <div class="needs-box">
-    <div>🍖 שובע הדרקון</div>
-    <div class="bar-bg"><div id="bar-hunger" class="bar-fill" style="width:85%;background:#22c55e;"></div></div>
-    <div>⚡ אנרגיה ושמחה</div>
-    <div class="bar-bg"><div id="bar-energy" class="bar-fill" style="width:90%;background:#38bdf8;"></div></div>
-    <div style="font-size:11px;color:#cbd5e1;" id="ui-zone">📍 כיכר כפר הדרקונים</div>
+  <div class="side-menu">
+    <button class="side-btn" id="btn-go-forest">🌲 יער הציד</button>
+    <button class="side-btn" id="btn-go-arena">🎯 זירת אימון</button>
+    <button class="side-btn" id="btn-feed-dragon">🍖 זרוק בשר לדרקון</button>
+    <button class="side-btn" id="btn-hatch">🐣 הנח ביצה לבקיעה</button>
   </div>
 
-  <div class="minimap-wrap"><canvas id="minimap-canvas" width="126" height="126"></canvas></div>
-  <div class="minimap-label">🗺️ יער הציד (צפון)</div>
+  <div class="left-hud">
+    <div class="minimap-circle"><canvas id="mm-canvas" width="118" height="118"></canvas></div>
+    <div class="quest-panel">
+      <div class="quest-title">📜 משימות פעילות</div>
+      <div id="q-targets">🎯 פגע במטרות (<b id="qt-cnt">0</b>/3)</div>
+      <div id="q-coins" style="margin-top:3px;">💰 אסוף מטבעות (<b id="qc-cnt">0</b>/5)</div>
+    </div>
+  </div>
 
-  <div id="toast-msg"></div>
+  <div id="toast-rpg"></div>
+  <div class="joy-pad" id="joy-pad"><div class="joy-stick" id="joy-stick"></div></div>
 
-  <div class="joystick-zone" id="joy-zone"><div class="joystick-knob" id="joy-knob"></div></div>
-  <div class="actions-zone">
-    <button class="act-btn gold" id="btn-feed">🍖 האכל דרקון (15 💰)</button>
-    <button class="act-btn" id="btn-play">✨ שחק ואמן (+XP)</button>
-    <button class="act-btn" id="btn-forest" style="background:linear-gradient(180deg,#10b981,#047857);border-color:#6ee7b7;">🌲 שגר ליער הציד</button>
+  <div class="bottom-hud">
+    <div class="skills-row">
+      <button class="skill-slot" id="sk-fire" title="ירי כדור אש למטרה">🔥</button>
+      <button class="skill-slot" id="sk-ice" title="ירי כדור קרח">❄️</button>
+      <button class="skill-slot dragon-call" id="sk-dragon" title="זינוק סיבובי באוויר">🐉</button>
+      <button class="skill-slot" id="sk-meat" title="זרוק אוכל לדרקון">🍖</button>
+    </div>
+    <div class="exp-wrap">
+      <div class="exp-fill" id="bar-exp"></div>
+      <div class="exp-text" id="txt-exp">EXP 45 / 100</div>
+    </div>
   </div>
 
   <canvas id="game-canvas"></canvas>
-    <script>
-    (function loadThreeEngine() {
+   <script>
+    (function bootThree() {
       const s = document.createElement("script");
       s.src = atob("aHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvdGhyZWUuanMvcjEyOC90aHJlZS5taW4uanM=");
-      s.onload = function () { startDragonWorld(); };
+      s.onload = () => initKingdom3D();
       document.head.appendChild(s);
     })();
 
-    function startDragonWorld() {
-      const state = {
-        coins: 250, level: 1, xp: 0, eggs: 0,
-        hunger: 85, energy: 90, pos: { x: 0, z: 12 }, rotY: 0
+    function initKingdom3D() {
+      const st = {
+        coins: 250, gems: 50, eggs: 1, lvl: 1, exp: 45,
+        hunger: 75, energy: 85, qCoins: 0, qTargets: 0, pos: { x: 0, z: 20 }
       };
 
-      function showToast(txt) {
-        const el = document.getElementById("toast-msg");
-        el.textContent = txt;
-        el.style.opacity = "1";
-        clearTimeout(el._t);
-        el._t = setTimeout(() => el.style.opacity = "0", 2400);
+      function toast(msg) {
+        const el = document.getElementById("toast-rpg");
+        el.textContent = msg; el.style.opacity = "1";
+        clearTimeout(el._t); el._t = setTimeout(() => el.style.opacity = "0", 2400);
       }
 
-      function updateUI() {
-        document.getElementById("ui-coins").textContent = state.coins;
-        document.getElementById("ui-level").textContent = state.level;
-        document.getElementById("ui-eggs").textContent = state.eggs;
-        document.getElementById("bar-hunger").style.width = Math.max(5, state.hunger) + "%";
-        document.getElementById("bar-energy").style.width = Math.max(5, state.energy) + "%";
-        document.getElementById("ui-zone").textContent = state.pos.z < -8 ? "🌲 יער הציד והאוצרות" : "🏘️ כפר הדרקונים והבית";
+      function syncHUD() {
+        document.getElementById("ui-coins").textContent = st.coins;
+        document.getElementById("ui-gems").textContent = st.gems;
+        document.getElementById("ui-eggs").textContent = st.eggs;
+        document.getElementById("ui-lvl").textContent = "Lv." + st.lvl;
+        document.getElementById("bar-hunger").style.width = Math.min(100, st.hunger) + "%";
+        document.getElementById("bar-energy").style.width = Math.min(100, st.energy) + "%";
+        document.getElementById("qt-cnt").textContent = Math.min(3, st.qTargets);
+        document.getElementById("qc-cnt").textContent = Math.min(5, st.qCoins);
+        if (st.qTargets >= 3) document.getElementById("q-targets").innerHTML = "✅ פגע במטרות (3/3)";
+        if (st.qCoins >= 5) document.getElementById("q-coins").innerHTML = "✅ אסוף מטבעות (5/5)";
+        const need = st.lvl * 100;
+        document.getElementById("bar-exp").style.width = Math.min(100, (st.exp / need) * 100) + "%";
+        document.getElementById("txt-exp").textContent = `EXP ${st.exp} / ${need}`;
+      }
+
+      function addExp(pts) {
+        st.exp += pts;
+        const need = st.lvl * 100;
+        if (st.exp >= need) {
+          st.exp -= need; st.lvl += 1; st.gems += 15;
+          const sc = 1 + (st.lvl - 1) * 0.2;
+          dragon.scale.set(sc, sc, sc);
+          toast(`🎉 הדרקון עלה לרמה ${st.lvl} וגדל פיזית!`);
+        }
+        syncHUD();
       }
 
       const canvas = document.getElementById("game-canvas");
@@ -147,226 +208,333 @@
       renderer.shadowMap.enabled = true;
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x38bdf8);
-      scene.fog = new THREE.Fog(0x7dd3fc, 35, 130);
+      scene.background = new THREE.Color(0x7c9ec9);
+      scene.fog = new THREE.FogExp2(0x94a3b8, 0.0075);
 
-      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+      const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 300);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-      const sun = new THREE.DirectionalLight(0xfffbeb, 0.95);
-      sun.position.set(25, 45, 20);
-      sun.castShadow = true;
+      scene.add(new THREE.HemisphereLight(0xfef3c7, 0x1e293b, 0.9));
+      const sun = new THREE.DirectionalLight(0xffedd5, 1.25);
+      sun.position.set(40, 65, 35); sun.castShadow = true;
       scene.add(sun);
 
-      const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(180, 180),
-        new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.85 })
-      );
-      ground.rotation.x = -Math.PI / 2;
-      ground.receiveShadow = true;
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 0.9 }));
+      ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
       scene.add(ground);
 
-      const pathMesh = new THREE.Mesh(
-        new THREE.PlaneGeometry(5, 90),
-        new THREE.MeshStandardMaterial({ color: 0xd6d3d1 })
-      );
-      pathMesh.rotation.x = -Math.PI / 2;
-      pathMesh.position.set(0, 0.03, -25);
-      scene.add(pathMesh);
+      const road = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 130), new THREE.MeshStandardMaterial({ color: 0x78716c }));
+      road.rotation.x = -Math.PI / 2; road.position.set(0, 0.03, -25);
+      scene.add(road);
 
-      const houseGroup = new THREE.Group();
-      const walls = new THREE.Mesh(new THREE.BoxGeometry(7, 4.5, 6), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
-      walls.position.y = 2.25;
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(5.5, 3.2, 4), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-      roof.position.y = 6; roof.rotation.y = Math.PI / 4;
-      const door = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.4, 0.2), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-      door.position.set(0, 1.2, 3.05);
-      houseGroup.add(walls, roof, door);
-      houseGroup.position.set(11, 0, 10);
-      scene.add(houseGroup);
+      // טירה ומפלים
+      const castleGroup = new THREE.Group();
+      const cliff = new THREE.Mesh(new THREE.CylinderGeometry(22, 30, 16, 10), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+      cliff.position.y = 8;
+      const keep = new THREE.Mesh(new THREE.BoxGeometry(16, 14, 14), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+      keep.position.y = 22;
+      castleGroup.add(cliff, keep);
+      [-8, 8].forEach(wx => {
+        const wf = new THREE.Mesh(new THREE.BoxGeometry(3.2, 16, 0.8), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 }));
+        wf.position.set(wx, 8, 21); castleGroup.add(wf);
+      });
+      castleGroup.position.set(0, 0, -78);
+      scene.add(castleGroup);
 
-      function createTree(x, z) {
+      // בתים ועצים
+      function addHouse(x, z) {
         const g = new THREE.Group();
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 3), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-        trunk.position.y = 1.5;
-        const leaves = new THREE.Mesh(new THREE.ConeGeometry(2.4, 5.5, 7), new THREE.MeshStandardMaterial({ color: 0x15803d }));
-        leaves.position.y = 5;
-        g.add(trunk, leaves);
+        const b = new THREE.Mesh(new THREE.BoxGeometry(8, 5, 7), new THREE.MeshStandardMaterial({ color: 0xd6d3d1 }));
+        b.position.y = 2.5;
+        const r = new THREE.Mesh(new THREE.ConeGeometry(6.5, 4, 4), new THREE.MeshStandardMaterial({ color: 0x7c2d12 }));
+        r.position.y = 6.8; r.rotation.y = Math.PI / 4;
+        g.add(b, r); g.position.set(x, 0, z); scene.add(g);
+      }
+      addHouse(-13, 14); addHouse(13, 14);
+
+      for (let i = 0; i < 36; i++) {
+        const tx = (Math.random() - 0.5) * 130, tz = 20 - Math.random() * 85;
+        if (Math.abs(tx) < 10) continue;
+        const tg = new THREE.Group();
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 3.5), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
+        tr.position.y = 1.75;
+        const lf = new THREE.Mesh(new THREE.ConeGeometry(2.8, 6.5, 7), new THREE.MeshStandardMaterial({ color: 0x14532d }));
+        lf.position.y = 5.5;
+        tg.add(tr, lf); tg.position.set(tx, 0, tz); scene.add(tg);
+      }
+
+      // מטרות אימון פיזיות (בובות מטרה מעץ עם עיגול אדום-לבן)
+      const trainingTargets = [];
+      function spawnTarget(x, z) {
+        const g = new THREE.Group();
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 2.8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+        post.position.y = 1.4;
+        const board = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.25, 16), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+        board.rotation.x = Math.PI / 2; board.position.y = 2.1;
+        const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.28, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+        inner.rotation.x = Math.PI / 2; inner.position.y = 2.1;
+        g.add(post, board, inner);
         g.position.set(x, 0, z);
         scene.add(g);
+        trainingTargets.push({ mesh: g, hitTilt: 0 });
       }
-      for (let i = 0; i < 36; i++) {
-        const tx = (Math.random() - 0.5) * 110;
-        const tz = -12 - Math.random() * 65;
-        if (Math.abs(tx) > 4) createTree(tx, tz);
-      }
+      spawnTarget(-6.5, 6);
+      spawnTarget(6.5, 6);
+      spawnTarget(-7.5, -6);
+      spawnTarget(7.5, -6);
 
+      // דמות הלוחמת
       const player = new THREE.Group();
-      const pBody = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 1.7, 12), new THREE.MeshStandardMaterial({ color: 0x2563eb }));
-      pBody.position.y = 0.85;
-      const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 14), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
-      pHead.position.y = 2.05;
-      player.add(pBody, pHead);
-      player.position.set(state.pos.x, 0, state.pos.z);
+      const armor = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.25, 0.55), new THREE.MeshStandardMaterial({ color: 0x18181b }));
+      armor.position.y = 1.3;
+      const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
+      pHead.position.y = 2.25;
+      const sword = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.8, 0.06), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+      sword.position.set(0, 1.45, -0.35); sword.rotation.z = 0.55;
+      player.add(armor, pHead, sword);
       scene.add(player);
 
+      // הדרקון הראשי + גורי דרקון שבוקעים מביצים!
       const dragon = new THREE.Group();
-      const dBody = new THREE.Mesh(new THREE.SphereGeometry(0.65, 14, 14), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
-      const dHead = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 12), new THREE.MeshStandardMaterial({ color: 0xea580c }));
-      dHead.position.set(0, 0.35, 0.65);
-      const wingGeo = new THREE.BoxGeometry(1.4, 0.08, 0.65);
-      const wingMat = new THREE.MeshStandardMaterial({ color: 0xfacc15 });
-      const leftWing = new THREE.Mesh(wingGeo, wingMat); leftWing.position.set(-0.9, 0.25, 0);
-      const rightWing = new THREE.Mesh(wingGeo, wingMat); rightWing.position.set(0.9, 0.25, 0);
-      dragon.add(dBody, dHead, leftWing, rightWing);
+      const dBody = new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 16), new THREE.MeshStandardMaterial({ color: 0x18181b }));
+      dBody.scale.set(0.85, 0.85, 1.5);
+      const dHead = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.5, 0.95), new THREE.MeshStandardMaterial({ color: 0x991b1b }));
+      dHead.position.set(0, 0.45, 1.15);
+      const wMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, emissiveIntensity: 0.35 });
+      const wL = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 1.1), wMat); wL.position.set(-1.3, 0.25, 0.1);
+      const wR = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 1.1), wMat); wR.position.set(1.3, 0.25, 0.1);
+      dragon.add(dBody, dHead, wL, wR);
       scene.add(dragon);
 
-      const collectibles = [];
-      function spawnCollectible(type, x, z) {
-        const mesh = type === "coin"
-          ? new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.6, roughness: 0.2 }))
-          : new THREE.Mesh(new THREE.SphereGeometry(0.65, 14, 14), new THREE.MeshStandardMaterial({ color: 0xec4899, emissive: 0x9d174d, emissiveIntensity: 0.4 }));
-        if (type === "coin") mesh.rotation.x = Math.PI / 2;
-        else mesh.scale.set(0.85, 1.25, 0.85);
-        mesh.position.set(x, 1.0, z);
-        scene.add(mesh);
-        collectibles.push({ type, mesh, x, z, active: true });
-      }
+      const babyDragons = [];
+            const meats = [];
+      const projectiles = [];
+      const particles = [];
+      const hatchingEggs = [];
+      let dragonSpinTimer = 0;
 
-      for (let i = 0; i < 18; i++) spawnCollectible("coin", (Math.random() - 0.5) * 75, -14 - Math.random() * 55);
-      for (let i = 0; i < 5; i++) spawnCollectible("egg", (Math.random() - 0.5) * 65, -22 - Math.random() * 48);
-            const keys = {};
-      let joyVec = { x: 0, z: 0 };
-      window.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);
-      window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
-
-      const joyZone = document.getElementById("joy-zone");
-      const joyKnob = document.getElementById("joy-knob");
-      joyZone.addEventListener("touchmove", e => {
-        e.preventDefault();
-        const rect = joyZone.getBoundingClientRect();
-        const t = e.touches[0];
-        let dx = t.clientX - (rect.left + 55);
-        let dy = t.clientY - (rect.top + 55);
-        const dist = Math.min(36, Math.hypot(dx, dy));
-        const ang = Math.atan2(dy, dx);
-        joyKnob.style.transform = `translate(${Math.cos(ang)*dist}px, ${Math.sin(ang)*dist}px)`;
-        joyVec.x = (Math.cos(ang) * dist) / 36;
-        joyVec.z = (Math.sin(ang) * dist) / 36;
-      }, { passive: false });
-      joyZone.addEventListener("touchend", () => {
-        joyKnob.style.transform = "translate(0,0)";
-        joyVec = { x: 0, z: 0 };
-      });
-
-      document.getElementById("btn-feed").onclick = () => {
-        if (state.coins < 15) return showToast("❌ אין מספיק מטבעות! אספו עוד ביער");
-        state.coins -= 15;
-        state.hunger = Math.min(100, state.hunger + 30);
-        state.xp += 25;
-        checkLevelUp();
-        updateUI();
-        showToast("🍖 הדרקון אכל ונהנה! (+25 XP)");
-      };
-
-      document.getElementById("btn-play").onclick = () => {
-        state.energy = Math.min(100, state.energy + 20);
-        state.xp += 30;
-        checkLevelUp();
-        updateUI();
-        showToast("✨ אימון תעופה מוצלח! (+30 XP)");
-      };
-
-      document.getElementById("btn-forest").onclick = () => {
-        state.pos.x = 0; state.pos.z = -18;
-        showToast("🌲 הגעתם ליער הציד! אספו מטבעות וביצים");
-      };
-
-      document.getElementById("btn-install-app").onclick = () => {
-        alert("📲 להתקנה על מסך הבית בטלפון:\nלחצו בדפדפן למעלה על 3 הנקודות (⋮) או כפתור השיתוף ⬅️ ובחרו 'הוספה למסך הבית'!");
-      };
-
-      function checkLevelUp() {
-        if (state.xp >= state.level * 100) {
-          state.xp = 0;
-          state.level += 1;
-          const s = 1 + (state.level - 1) * 0.22;
-          dragon.scale.set(s, s, s);
-          showToast("🎉 מזל טוב! הדרקון עלה לרמה " + state.level + " וגדל!");
+      function spawnParticles(pos, color, count) {
+        for (let i = 0; i < count; i++) {
+          const p = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), new THREE.MeshBasicMaterial({ color }));
+          p.position.copy(pos);
+          scene.add(p);
+          particles.push({
+            mesh: p,
+            vel: new THREE.Vector3((Math.random() - 0.5) * 6, 3 + Math.random() * 4, (Math.random() - 0.5) * 6),
+            life: 0.9
+          });
         }
       }
 
-      const mmCtx = document.getElementById("minimap-canvas").getContext("2d");
-      function drawMinimap() {
-        mmCtx.clearRect(0, 0, 126, 126);
-        mmCtx.fillStyle = "#064e3b"; mmCtx.fillRect(0, 0, 126, 63);
-        mmCtx.fillStyle = "#14532d"; mmCtx.fillRect(0, 63, 126, 63);
-
-        mmCtx.fillStyle = "#f87171";
-        mmCtx.fillRect(63 + 11 * 1.1 - 4, 63 + 10 * 1.1 - 4, 8, 8);
-
-        collectibles.forEach(c => {
-          if (!c.active) return;
-          mmCtx.fillStyle = c.type === "coin" ? "#facc15" : "#f472b6";
-          mmCtx.beginPath();
-          mmCtx.arc(63 + c.x * 1.1, 63 + c.z * 1.1, c.type === "coin" ? 2.2 : 3.5, 0, Math.PI * 2);
-          mmCtx.fill();
-        });
-
-        mmCtx.fillStyle = "#ffffff";
-        mmCtx.beginPath();
-        mmCtx.arc(63 + state.pos.x * 1.1, 63 + state.pos.z * 1.1, 4.2, 0, Math.PI * 2);
-        mmCtx.fill();
+      function throwMeatForDragon() {
+        if (st.coins < 15) return toast("❌ אין מספיק מטבעות!");
+        st.coins -= 15; syncHUD();
+        const meat = new THREE.Group();
+        const steak = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.28, 12), new THREE.MeshStandardMaterial({ color: 0x991b1b }));
+        const bone = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.3, 8), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
+        bone.rotation.z = Math.PI / 2;
+        meat.add(steak, bone);
+        meat.position.set(st.pos.x + (Math.random() - 0.5) * 3, 4.5, st.pos.z - 2.5);
+        scene.add(meat);
+        meats.push({ mesh: meat, vy: 0, eatProgress: 0 });
       }
 
-      let clock = new THREE.Clock();
-      function animate() {
-        requestAnimationFrame(animate);
-        const t = clock.getElapsedTime();
+      function shootElement(isIce) {
+        const proj = new THREE.Mesh(
+          new THREE.SphereGeometry(0.45, 12, 12),
+          new THREE.MeshBasicMaterial({ color: isIce ? 0x38bdf8 : 0xf97316 })
+        );
+        proj.position.copy(dragon.position);
+        const dir = new THREE.Vector3(Math.sin(player.rotation.y), -0.15, Math.cos(player.rotation.y)).normalize();
+        scene.add(proj);
+        projectiles.push({ mesh: proj, vel: dir.multiplyScalar(28), isIce, life: 1.5 });
+      }
 
-        let mx = joyVec.x, mz = joyVec.z;
+      function placeEggToHatch() {
+        if (st.eggs < 1) return toast("🥚 מצאו ביצה ביער הציד קודם!");
+        st.eggs -= 1; syncHUD();
+        const eggMesh = new THREE.Mesh(
+          new THREE.SphereGeometry(0.85, 16, 16),
+          new THREE.MeshStandardMaterial({ color: 0xec4899, emissive: 0xbe185d, emissiveIntensity: 0.4 })
+        );
+        eggMesh.scale.set(0.85, 1.3, 0.85);
+        eggMesh.position.set(st.pos.x - 2, 1.0, st.pos.z - 1.5);
+        scene.add(eggMesh);
+        hatchingEggs.push({ mesh: eggMesh, timer: 2.2 });
+      }
+
+      const items = [];
+      function spawnItem(type, x, z) {
+        const mesh = type === "coin"
+          ? new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.18, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7 }))
+          : new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 16), new THREE.MeshStandardMaterial({ color: 0xec4899, emissive: 0xbe185d, emissiveIntensity: 0.6 }));
+        if (type === "coin") mesh.rotation.x = Math.PI / 2; else mesh.scale.set(0.85, 1.3, 0.85);
+        mesh.position.set(x, 1.0, z); scene.add(mesh);
+        items.push({ type, mesh, x, z, active: true });
+      }
+      for (let i = 0; i < 16; i++) spawnItem("coin", (Math.random() - 0.5) * 55, 4 - Math.random() * 55);
+      for (let i = 0; i < 5; i++) spawnItem("egg", (Math.random() - 0.5) * 48, -12 - Math.random() * 45);
+            const keys = {};
+      let joy = { x: 0, z: 0 };
+      window.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);
+      window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+
+      const jPad = document.getElementById("joy-pad");
+      const jStick = document.getElementById("joy-stick");
+      jPad.addEventListener("touchmove", e => {
+        e.preventDefault();
+        const r = jPad.getBoundingClientRect(), t = e.touches[0];
+        const dx = t.clientX - (r.left + 52), dy = t.clientY - (r.top + 52);
+        const d = Math.min(34, Math.hypot(dx, dy)), a = Math.atan2(dy, dx);
+        jStick.style.transform = `translate(${Math.cos(a)*d}px, ${Math.sin(a)*d}px)`;
+        joy.x = (Math.cos(a) * d) / 34; joy.z = (Math.sin(a) * d) / 34;
+      }, { passive: false });
+      jPad.addEventListener("touchend", () => { jStick.style.transform = "translate(0,0)"; joy = { x: 0, z: 0 }; });
+
+      document.getElementById("sk-fire").onclick = () => shootElement(false);
+      document.getElementById("sk-ice").onclick = () => shootElement(true);
+      document.getElementById("sk-dragon").onclick = () => { dragonSpinTimer = 1.0; st.energy = Math.min(100, st.energy + 15); addExp(20); };
+      document.getElementById("sk-meat").onclick = throwMeatForDragon;
+      document.getElementById("btn-feed-dragon").onclick = throwMeatForDragon;
+      document.getElementById("btn-hatch").onclick = placeEggToHatch;
+      document.getElementById("btn-go-forest").onclick = () => { st.pos.x = -14; st.pos.z = -18; };
+      document.getElementById("btn-go-arena").onclick = () => { st.pos.x = 0; st.pos.z = 11; };
+      document.getElementById("btn-home").onclick = () => { st.pos.x = 0; st.pos.z = 20; };
+      document.getElementById("btn-install").onclick = () => alert("📲 להתקנה לנייד:\nלחצו בדפדפן למעלה על 3 הנקודות (⋮) ⬅️ ובחרו 'הוספה למסך הבית'!");
+
+      const mm = document.getElementById("mm-canvas").getContext("2d");
+      function drawMM() {
+        mm.clearRect(0, 0, 118, 118);
+        mm.fillStyle = "#1e293b"; mm.fillRect(0, 0, 118, 118);
+        mm.fillStyle = "#78716c"; mm.fillRect(55, 0, 8, 118);
+        items.forEach(it => {
+          if (!it.active) return;
+          mm.fillStyle = it.type === "coin" ? "#facc15" : "#f472b6";
+          mm.beginPath(); mm.arc(59 + it.x * 0.85, 59 + it.z * 0.85, 2.5, 0, Math.PI * 2); mm.fill();
+        });
+        mm.fillStyle = "#ffffff"; mm.beginPath(); mm.arc(59 + st.pos.x * 0.85, 59 + st.pos.z * 0.85, 4, 0, Math.PI * 2); mm.fill();
+      }
+
+      const clock = new THREE.Clock();
+      function loop() {
+        requestAnimationFrame(loop);
+        const dt = clock.getDelta(), t = clock.elapsedTime;
+
+        let mx = joy.x, mz = joy.z;
         if (keys["arrowleft"] || keys["a"]) mx -= 1;
         if (keys["arrowright"] || keys["d"]) mx += 1;
         if (keys["arrowup"] || keys["w"]) mz -= 1;
         if (keys["arrowdown"] || keys["s"]) mz += 1;
 
         if (mx !== 0 || mz !== 0) {
-          const len = Math.hypot(mx, mz);
-          state.pos.x = Math.max(-65, Math.min(65, state.pos.x + (mx / len) * 0.24));
-          state.pos.z = Math.max(-75, Math.min(45, state.pos.z + (mz / len) * 0.24));
+          const l = Math.hypot(mx, mz);
+          st.pos.x = Math.max(-65, Math.min(65, st.pos.x + (mx / l) * 0.28));
+          st.pos.z = Math.max(-54, Math.min(35, st.pos.z + (mz / l) * 0.28));
           player.rotation.y = Math.atan2(mx, mz);
         }
+        player.position.set(st.pos.x, 0, st.pos.z);
 
-        player.position.set(state.pos.x, 0, state.pos.z);
-
-        dragon.position.set(state.pos.x + 1.6, 2.1 + Math.sin(t * 4) * 0.25, state.pos.z + 0.6);
-        dragon.rotation.y = player.rotation.y;
-        leftWing.rotation.z = Math.sin(t * 10) * 0.55;
-        rightWing.rotation.z = -Math.sin(t * 10) * 0.55;
-
-        collectibles.forEach(c => {
-          if (!c.active) return;
-          c.mesh.rotation.y += 0.04;
-          if (Math.hypot(state.pos.x - c.x, state.pos.z - c.z) < 2.0) {
-            c.active = false;
-            c.mesh.visible = false;
-            if (c.type === "coin") {
-              state.coins += 15;
-              showToast("💰 אספת +15 מטבעות זהב!");
-            } else {
-              state.eggs += 1;
-              state.xp += 40;
-              checkLevelUp();
-              showToast("🥚 מצאת ביצת דרקון נדירה ביער! (+40 XP)");
+        if (meats.length > 0) {
+          const targetMeat = meats[0];
+          if (targetMeat.mesh.position.y > 0.35) {
+            targetMeat.vy -= 18 * dt;
+            targetMeat.mesh.position.y = Math.max(0.35, targetMeat.mesh.position.y + targetMeat.vy * dt);
+          }
+          const eatPos = new THREE.Vector3(targetMeat.mesh.position.x, 1.35, targetMeat.mesh.position.z);
+          dragon.position.lerp(eatPos, 0.14);
+          dragon.lookAt(targetMeat.mesh.position);
+          if (dragon.position.distanceTo(eatPos) < 0.7) {
+            targetMeat.eatProgress += dt;
+            dragon.position.y = 1.2 + Math.sin(t * 25) * 0.2;
+            if (targetMeat.eatProgress > 1.1) {
+              spawnParticles(targetMeat.mesh.position, 0xef4444, 12);
+              scene.remove(targetMeat.mesh);
+              meats.shift();
+              st.hunger = Math.min(100, st.hunger + 25);
+              addExp(30);
             }
-            updateUI();
+          }
+        } else {
+          const hoverPos = new THREE.Vector3(st.pos.x + 2.2, 4.2 + Math.sin(t * 3.5) * 0.4, st.pos.z - 1.2);
+          dragon.position.lerp(hoverPos, 0.12);
+          dragon.rotation.y = player.rotation.y + (dragonSpinTimer > 0 ? dragonSpinTimer * Math.PI * 4 : 0);
+          if (dragonSpinTimer > 0) dragonSpinTimer = Math.max(0, dragonSpinTimer - dt);
+        }
+
+        wL.rotation.z = Math.sin(t * 10) * 0.55;
+        wR.rotation.z = -Math.sin(t * 10) * 0.55;
+
+        for (let i = projectiles.length - 1; i >= 0; i--) {
+          const pr = projectiles[i];
+          pr.life -= dt;
+          pr.mesh.position.addScaledVector(pr.vel, dt);
+
+          trainingTargets.forEach(tg => {
+            if (pr.mesh.position.distanceTo(new THREE.Vector3(tg.mesh.position.x, 2.0, tg.mesh.position.z)) < 1.6) {
+              tg.hitTilt = 1.2;
+              pr.life = 0;
+              st.qTargets += 1;
+              spawnParticles(tg.mesh.position, pr.isIce ? 0x38bdf8 : 0xfacc15, 16);
+              addExp(25);
+            }
+          });
+
+          if (pr.life <= 0) { scene.remove(pr.mesh); projectiles.splice(i, 1); }
+        }
+
+        trainingTargets.forEach(tg => {
+          if (tg.hitTilt > 0) {
+            tg.hitTilt = Math.max(0, tg.hitTilt - dt * 2.2);
+            tg.mesh.rotation.x = -Math.sin(tg.hitTilt * Math.PI) * 0.9;
           }
         });
 
-        camera.position.lerp(new THREE.Vector3(state.pos.x, 8.5, state.pos.z + 13), 0.12);
-        camera.lookAt(state.pos.x, 1.5, state.pos.z - 2);
+        for (let i = hatchingEggs.length - 1; i >= 0; i--) {
+          const eg = hatchingEggs[i];
+          eg.timer -= dt;
+          eg.mesh.rotation.z = Math.sin(t * 28) * 0.25;
+          if (eg.timer <= 0) {
+            spawnParticles(eg.mesh.position, 0xf472b6, 18);
+            const baby = dragon.clone();
+            baby.scale.set(0.45, 0.45, 0.45);
+            baby.position.copy(eg.mesh.position);
+            scene.add(baby);
+            babyDragons.push(baby);
+            scene.remove(eg.mesh);
+            hatchingEggs.splice(i, 1);
+            addExp(50);
+            toast("🐣 בקע גור דרקון חדש שעף איתך!");
+          }
+        }
 
-        drawMinimap();
+        babyDragons.forEach((b, idx) => {
+          const ang = t * 2 + idx * 2.1;
+          b.position.lerp(new THREE.Vector3(st.pos.x + Math.cos(ang) * 2.8, 2.2 + Math.sin(t * 5 + idx) * 0.3, st.pos.z + Math.sin(ang) * 2.8), 0.1);
+          b.rotation.y = -ang;
+        });
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.life -= dt;
+          pt.mesh.position.addScaledVector(pt.vel, dt);
+          pt.vel.y -= 12 * dt;
+          if (pt.life <= 0) { scene.remove(pt.mesh); particles.splice(i, 1); }
+        }
+
+        items.forEach(it => {
+          if (!it.active) return;
+          it.mesh.rotation.y += 0.04;
+          if (Math.hypot(st.pos.x - it.x, st.pos.z - it.z) < 2.3) {
+            it.active = false; it.mesh.visible = false;
+            spawnParticles(it.mesh.position, it.type === "coin" ? 0xfacc15 : 0xf472b6, 10);
+            if (it.type === "coin") { st.coins += 20; st.qCoins += 1; }
+            else { st.eggs += 1; addExp(35); }
+            syncHUD();
+          }
+        });
+
+        camera.position.lerp(new THREE.Vector3(st.pos.x, 6.2, st.pos.z + 11.5), 0.14);
+        camera.lookAt(st.pos.x, 2.2, st.pos.z - 6);
+        drawMM();
         renderer.render(scene, camera);
       }
 
@@ -375,9 +543,7 @@
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
-
-      updateUI();
-      animate();
+      syncHUD(); loop();
     }
   </script>
 </body>
