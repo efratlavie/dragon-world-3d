@@ -2350,6 +2350,238 @@
   }, 450);
 })();
 </script>
+  <!-- === HOPPING PET TO NEXT CIRCLE + WORLD SCROLL + RANDOM VIP CHALLENGE === -->
+<style>
+  #vip-challenge-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 165;
+    background: rgba(15, 23, 42, 0.9);
+    backdrop-filter: blur(6px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    direction: rtl;
+  }
+  .vip-card {
+    background: linear-gradient(155deg, #4c1d95 0%, #1e1b4b 55%, #0f172a 100%);
+    border: 4px solid #fbbf24;
+    border-radius: 30px;
+    padding: 22px 18px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+    color: #ffffff;
+    box-shadow: 0 0 40px rgba(251, 191, 36, 0.55);
+  }
+</style>
+
+<div id="vip-challenge-modal">
+  <div class="vip-card">
+    <div style="font-size:48px;margin-bottom:4px;">👑✨</div>
+    <div style="font-size:28px;font-weight:700;color:#fde047;">הִגַּעְתָּ לְמִשְׁבֶּצֶת VIP בַּשְּׁבִיל!</div>
+    <div id="vip-topic-badge" style="display:inline-block;background:#f59e0b;color:#111;padding:3px 14px;border-radius:999px;font-size:16px;font-weight:700;margin:6px 0;">
+      נוֹשֵׂא אַקְרָאִי
+    </div>
+    <div id="vip-q-text" style="font-size:25px;font-weight:700;margin:12px 0;line-height:1.4;"></div>
+    <div id="vip-opts-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px;"></div>
+  </div>
+</div>
+
+<script>
+(function initCircleHopAndVipChallenge() {
+  // החלפת הקנבס הקודם בקנבס חדש עם אנימציית קפיצה אמיתית מעיגול לעיגול
+  const oldCanvas = document.getElementById("scene-canvas");
+  if (!oldCanvas) return;
+  const canvas = oldCanvas.cloneNode(false);
+  oldCanvas.parentNode.replaceChild(canvas, oldCanvas);
+  const ctx = canvas.getContext("2d");
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  let visualStep = ((window.gameProgress && window.gameProgress.stage) || 1) - 1;
+  let hopAnim = 0; // 0 עד 1 בזמן קפיצה מעיגול לעיגול
+  const padColors = ["#facc15", "#f472b6", "#38bdf8", "#a78bfa", "#fb923c", "#4ade80"];
+  const clouds = [{ x: 100, y: 85, s: 1.1 }, { x: 460, y: 120, s: 0.9 }, { x: 840, y: 75, s: 1.2 }];
+
+  function getPadCoords(stepIndex, cameraStep, w, h) {
+    const rel = stepIndex - cameraStep; // 0 = העיגול הנוכחי, 1 = העיגול הבא קדימה
+    const baseY = h * 0.56 - rel * (h * 0.055);
+    const waveX = w * 0.5 + Math.sin(stepIndex * 0.85) * (w * 0.17);
+    const scale = Math.max(0.42, 1 - rel * 0.08);
+    return { x: waveX, y: baseY, r: 42 * scale };
+  }
+
+  function renderHoppingWorld(now) {
+    const w = canvas.width, h = canvas.height;
+    const t = now * 0.001;
+
+    const targetStep = ((window.gameProgress && window.gameProgress.stage) ||
+                        (window.appState && window.appState.stage) || 1) - 1;
+
+    // הפעלת קפיצה חלקה כשהשלב עולה
+    if (targetStep > visualStep) {
+      hopAnim += 0.032;
+      if (hopAnim >= 1) {
+        visualStep = targetStep;
+        hopAnim = 0;
+      }
+    }
+
+    const currentCamera = visualStep + hopAnim;
+
+    // שמיים ושמש
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
+    sky.addColorStop(0, "#0284c7");
+    sky.addColorStop(1, "#bae6fd");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.arc(w * 0.85, h * 0.15, 40, 0, Math.PI * 2);
+    ctx.fill();
+
+    // עננים
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    clouds.forEach(c => {
+      c.x += 0.35;
+      if (c.x > w + 120) c.x = -120;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 24 * c.s, 0, Math.PI * 2);
+      ctx.arc(c.x + 22 * c.s, c.y - 8 * c.s, 30 * c.s, 0, Math.PI * 2);
+      ctx.arc(c.x + 48 * c.s, c.y, 22 * c.s, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // גבעות ירוקות
+    ctx.fillStyle = "#16a34a";
+    ctx.beginPath();
+    ctx.ellipse(w * 0.5, h * 0.65, w * 0.8, h * 0.3, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#4ade80";
+    ctx.beginPath();
+    ctx.ellipse(w * 0.5, h * 0.74, w * 0.9, h * 0.38, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // ציור העיגולים קדימה בשביל (מהרחוק אל הקרוב)
+    for (let i = 7; i >= 0; i--) {
+      const stepNum = Math.floor(visualStep) + i;
+      const pos = getPadCoords(stepNum, currentCamera, w, h);
+      const isVipPad = ((stepNum + 1) % 4 === 1 && stepNum > 0);
+
+      ctx.fillStyle = isVipPad ? "#f59e0b" : padColors[stepNum % padColors.length];
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y, pos.r, pos.r * 0.46, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = isVipPad ? "#fef08a" : "#ffffff";
+      ctx.lineWidth = isVipPad ? 3.5 : 2.5;
+      ctx.stroke();
+
+      // מספר העיגול או כתר VIP על העיגול
+      ctx.fillStyle = "#111827";
+      ctx.font = `bold ${Math.max(13, Math.round(pos.r * 0.48))}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.fillText(isVipPad ? "👑" : String(stepNum + 1), pos.x, pos.y + 5);
+    }
+
+    // חישוב מיקום הקפיצה המדויק של הילד והחיה מעיגול לעיגול
+    const fromPos = getPadCoords(visualStep, currentCamera, w, h);
+    const toPos = getPadCoords(visualStep + 1, currentCamera, w, h);
+    const charX = fromPos.x + (toPos.x - fromPos.x) * hopAnim;
+    const baseCharY = fromPos.y + (toPos.y - fromPos.y) * hopAnim;
+    const arcJump = hopAnim > 0
+      ? Math.sin(hopAnim * Math.PI) * 68
+      : Math.abs(Math.sin(t * 3.5)) * 6;
+
+    const petMap = { dog: "🐶", cat: "🐱", bunny: "🐰" };
+    const petSym = petMap[(window.appState && window.appState.pet) || "dog"] || "🐶";
+
+    ctx.font = "52px serif";
+    ctx.textAlign = "center";
+    ctx.fillText("🧒", charX - 24, baseCharY - 12 - arcJump);
+    ctx.fillText(petSym, charX + 26, baseCharY - 10 - arcJump * 1.15);
+
+    requestAnimationFrame(renderHoppingWorld);
+  }
+  requestAnimationFrame(renderHoppingWorld);
+
+  // מאגר שאלות VIP אקראיות במגוון נושאים (מופיע כל 4 קפיצות)
+  const VIP_BANK = [
+    { topic: "👑 אֶתְגַּר חֶשְׁבּוֹן VIP", q: 'כַּמָּה זֶה <span class="math-ltr">10 + 5</span> ?', opts: ["12", "15", "20", "14"], ans: "15", sp: "שאלת וי איי פי בחשבון! כמה זה עשר ועוד חמש?" },
+    { topic: "👑 אֶתְגַּר אוֹתִיּוֹת VIP", q: "אֵיזוֹ אוֹת מַגִּיעָה מִיָּד אַחֲרֵי הָאוֹת ג'?", opts: ["ב", "ד", "ה", "א"], ans: "ד", sp: "שאלת וי איי פי באותיות! איזו אות מגיעה מיד אחרי האות גימל?" },
+    { topic: "👑 אֶתְגַּר הִגָּיוֹן VIP", q: "כַּמָּה צְלָעוֹת יֵשׁ לִשְׁנֵי מְשֻׁלָּשִׁים 🔺🔺 יַחַד?", opts: ["3", "5", "6", "8"], ans: "6", sp: "שאלת וי איי פי בהיגיון! כמה צלעות יש לשני משולשים ביחד?" },
+    { topic: "👑 אֶתְגַּר קְרִיאָה VIP", q: "אֵיזוֹ מִלָּה מִתְחָרֶזֶת עִם בַּיִת 🏠 ?", opts: ["זַיִת", "כֶּלֶב", "שֶׁמֶשׁ", "תַּפּוּחַ"], ans: "זַיִת", sp: "שאלת וי איי פי בחרוזים! איזו מילה מתחרזת עם בית?" },
+    { topic: "👑 אֶתְגַּר מִסְפָּרִים VIP", q: 'מָה הַמִּסְפָּר הַבָּא: <span class="math-ltr">5, 10, 15, __</span> ?', opts: ["16", "18", "20", "25"], ans: "20", sp: "שאלת וי איי פי בסדרות! מה המספר הבא: חמש, עשר, חמש עשרה?" }
+  ];
+
+  let lastVipCheckStage = (window.gameProgress && window.gameProgress.stage) || 1;
+
+  function launchVipQuestion() {
+    const modal = document.getElementById("vip-challenge-modal");
+    if (!modal) return;
+    const item = VIP_BANK[Math.floor(Math.random() * VIP_BANK.length)];
+
+    document.getElementById("vip-topic-badge").textContent = item.topic;
+    document.getElementById("vip-q-text").innerHTML = item.q;
+    const grid = document.getElementById("vip-opts-grid");
+    grid.innerHTML = "";
+
+    item.opts.forEach(opt => {
+      const b = document.createElement("button");
+      b.className = "opt-btn";
+      b.textContent = opt;
+      b.onclick = function() {
+        if (opt === item.ans) {
+          b.style.background = "#16a34a";
+          if (window.gameProgress) {
+            window.gameProgress.score += 50;
+            const scEl = document.getElementById("hud-score");
+            if (scEl) scEl.textContent = window.gameProgress.score;
+          }
+          if (window.stickerAlbumData) {
+            window.stickerAlbumData.coins += 20;
+            if (typeof window.renderFullAlbum === "function") window.renderFullAlbum();
+          }
+          if (typeof window.sayHe === "function") {
+            window.sayHe("וואו, אלוף וי איי פי! זכית בחמישים נקודות ובעשרים מטבעות זהב!");
+          }
+          setTimeout(() => { modal.style.display = "none"; }, 900);
+        } else {
+          b.style.background = "#dc2626";
+          if (typeof window.sayHe === "function") {
+            window.sayHe("כמעט! נסה שוב כדי לזכות בפרס הווי איי פי!");
+          }
+        }
+      };
+      grid.appendChild(b);
+    });
+
+    modal.style.display = "flex";
+    if (typeof window.sayHe === "function") {
+      window.sayHe("הגעת למשבצת וי איי פי! " + item.sp);
+    }
+  }
+
+  // בדיקה בכל התקדמות שלב: כל 4 קפיצות (שלבים 5, 9, 13...) קופצת שאלת VIP אקראית
+  setInterval(() => {
+    const cur = (window.gameProgress && window.gameProgress.stage) ||
+                (window.appState && window.appState.stage) || 1;
+    if (cur > lastVipCheckStage) {
+      lastVipCheckStage = cur;
+      if ((cur - 1) % 4 === 0) {
+        setTimeout(launchVipQuestion, 1100);
+      }
+    }
+  }, 450);
+})();
+</script>
   
 
   
