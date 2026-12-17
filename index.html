@@ -2152,6 +2152,121 @@
   }
 })();
 </script>
+  <!-- === FIX DUPLICATE ALBUM MODAL & INJECT ALL 3 STICKER SERIES === -->
+<script>
+(function fixAlbumSeriesRendering() {
+  window.stickerAlbumData = window.stickerAlbumData || {
+    coins: 20,
+    unlocked: new Set(["🐶", "🐱"]),
+    glued: new Set(),
+    series: [
+      { title: "🐾 סִדְרָה 1: חַיּוֹת מְתוּקוֹת", items: ["🐶", "🐱", "🐰", "🦁"], done: false },
+      { title: "🚀 סִדְרָה 2: חָלָל וְכוֹכָבִים", items: ["🚀", "🛸", "🌟", "🌙"], done: false },
+      { title: "🍎 סִדְרָה 3: מַמְלֶכֶת הַפֵּרוֹת", items: ["🍎", "🍌", "🍓", "🍉"], done: false }
+    ]
+  };
+
+  function drawAllAlbumModals() {
+    const st = window.stickerAlbumData;
+    document.querySelectorAll("#top-coin-count, #album-coins, #album-coins-val, #hud-coins").forEach(el => {
+      el.textContent = st.coins;
+    });
+
+    // מילוי כל חלונות האלבום הקיימים בדף כדי שאף אחד לא יישאר ריק
+    document.querySelectorAll("#modal-album").forEach(modal => {
+      const box = modal.querySelector(".modal-box");
+      if (!box) return;
+
+      let container = box.querySelector(".injected-series-wrap");
+      if (!container) {
+        container = document.createElement("div");
+        container.className = "injected-series-wrap";
+        // הכנסה מיד מתחת לשורת המטבעות (לפני חנות VIP)
+        const children = Array.from(box.children);
+        if (children.length >= 3) {
+          box.insertBefore(container, children[2]);
+        } else {
+          box.appendChild(container);
+        }
+      }
+
+      container.innerHTML = "";
+      st.series.forEach(ser => {
+        const card = document.createElement("div");
+        card.style.cssText = "background:#1e293b;border:2px solid #38bdf8;border-radius:16px;padding:10px;margin:8px 0;text-align:right;";
+        const count = ser.items.filter(x => st.glued.has(x)).length;
+        card.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;color:#fff;">
+          <span>${ser.title}</span>
+          <span style="color:#4ade80;">${count}/4 מֻדְבָּקוֹת</span>
+        </div>`;
+
+        const row = document.createElement("div");
+        row.style.cssText = "display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px;";
+
+        ser.items.forEach(sym => {
+          const slot = document.createElement("div");
+          const isGlued = st.glued.has(sym);
+          const isReady = st.unlocked.has(sym) && !isGlued;
+
+          slot.style.cssText = "height:68px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;cursor:pointer;" +
+            (isGlued ? "border:2.5px solid #4ade80;background:#064e3b;" :
+             isReady ? "border:2.5px solid #facc15;background:#1e3a8a;box-shadow:0 0 10px rgba(250,204,21,0.5);" :
+                       "border:2px dashed #64748b;background:#0f172a;");
+
+          if (isGlued) {
+            slot.innerHTML = `<span>${sym}</span><span style="font-size:12px;color:#86efac;">מֻדְבָּק ✓</span>`;
+          } else if (isReady) {
+            slot.innerHTML = `<span>${sym}</span><span style="font-size:12px;color:#fde047;">לְחַץ לְהַדְבִּיק!</span>`;
+            slot.onclick = function() {
+              st.glued.add(sym);
+              if (typeof window.sayHe === "function") {
+                window.sayHe("איזה יופי! הדבקת מדבקה חדשה באלבום הניצחון!");
+              }
+              if (!ser.done && ser.items.every(k => st.glued.has(k))) {
+                ser.done = true;
+                st.coins += 50;
+                if (typeof window.sayHe === "function") {
+                  window.sayHe("וואו! השלמת סדרה שלמה וזכית בחמישים מטבעות זהב!");
+                }
+              }
+              drawAllAlbumModals();
+            };
+          } else {
+            slot.innerHTML = `<span style="opacity:0.25;">❓</span><span style="font-size:12px;color:#64748b;">נָעוּל</span>`;
+          }
+          row.appendChild(slot);
+        });
+
+        card.appendChild(row);
+        container.appendChild(card);
+      });
+
+      // חיבור כפתור הסגירה X בכל חלון אלבום
+      const closeBtn = box.querySelector("#close-album, #close-album-x");
+      if (closeBtn) {
+        closeBtn.onclick = function() {
+          document.querySelectorAll("#modal-album").forEach(m => m.style.display = "none");
+        };
+      }
+    });
+  }
+
+  window.renderFullAlbum = drawAllAlbumModals;
+  drawAllAlbumModals();
+
+  // חיבור הכפתור העליון של האלבום להצגת האלבום המלא
+  const topBtn = document.getElementById("floating-album-btn");
+  if (topBtn) {
+    topBtn.onclick = function() {
+      drawAllAlbumModals();
+      document.querySelectorAll("#modal-album").forEach(m => m.style.display = "block");
+      if (typeof window.sayHe === "function") {
+        window.sayHe("ברוכים הבאים לאלבום הניצחון! לחצו על מדבקה מהבהבת כדי להדביק אותה.");
+      }
+    };
+  }
+})();
+</script>
   
 
   
