@@ -3372,7 +3372,194 @@
 </body>
 </html>
 
-  
+  <!-- === AUTOMATIC GENDER SPEECH CONVERTER (GIRL / BOY) + 2 LOGIN BUTTONS (PART 1) === -->
+<script>
+(function setupStrictGenderAndTwoButtons() {
+  const SAVE_KEY = "kita_alef_3d_profile_v2";
+  window.userProfile = window.userProfile || { name: "", gender: "boy" };
+
+  // ממיר אוטומטית כל משפט של הקריין ללשון נקבה כשנבחרה "בת"
+  function adaptHebrewToGender(text) {
+    let t = String(text || "");
+    if (window.userProfile.gender !== "girl") return t;
+
+    const girlMap = [
+      [/ברוך הבא/g, "ברוכה הבאה"],
+      [/ברוך שובך/g, "ברוכה השבה"],
+      [/כל הכבוד! מצוין/g, "כל הכבוד! מצוינת"],
+      [/מצוין/g, "מצוינת"],
+      [/אלוף/g, "אלופה"],
+      [/חכם/g, "חכמה"],
+      [/בוא נבין/g, "בואי נבין"],
+      [/בוא נספור/g, "בואי נספור"],
+      [/בוא ננסה/g, "בואי ננסה"],
+      [/בוא נקשיב/g, "בואי נקשיב"],
+      [/לחץ על/g, "לחצי על"],
+      [/נסה ללחוץ/g, "נסי ללחוץ"],
+      [/נסה שוב/g, "נסי שוב"],
+      [/תחשוב על/g, "תחשבי על"],
+      [/כתוב קודם את שמך/g, "כתבי קודם את שמך"],
+      [/כתוב את שמך/g, "כתבי את שמך"],
+      [/עכשיו בחר/g, "עכשיו בחרי"],
+      [/בחר חיה/g, "בחרי חיה"],
+      [/אתה/g, "את"],
+      [/עלית שלב/g, "עלית שלב"],
+      [/זכית/g, "זכית"],
+      [/השלמת/g, "השלמת"],
+      [/סיימת/g, "סיימת"],
+      [/שלך/g, "שלך"],
+      [/אותך/g, "אותך"],
+      [/חפש את/g, "חפשי את"],
+      [/ספרת נכון/g, "ספרת נכון"]
+    ];
+
+    for (const [pattern, replacement] of girlMap) {
+      t = t.replace(pattern, replacement);
+    }
+    return t;
+  }
+
+  // עטיפת פונקציית הקריינות כדי שכל דיבור יעבור התאמת מגדר אוטומטית
+  const baseSayHe = window.sayHe;
+  window.sayHe = function(rawText) {
+    const genderedText = adaptHebrewToGender(rawText);
+    if (typeof baseSayHe === "function") {
+      baseSayHe(genderedText);
+    }
+  };
+    // בנייה מחדש של כרטיס הכניסה עם 2 כפתורים ברורים: משתמש חוזר + משתמש חדש
+  const regCard = document.querySelector("#screen-register .hero-card");
+  if (regCard) {
+    let savedProfile = null;
+    try {
+      savedProfile = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    } catch (e) {}
+
+    regCard.innerHTML = `
+      <div style="font-size:44px;">👋🌟</div>
+      <div style="font-size:28px;font-weight:700;color:#facc15;">בָּרוּךְ הַבָּא! בְּרוּכָה הַבָּאָה!</div>
+      <div style="font-size:19px;color:#e2e8f0;margin-top:6px;">קֹדֶם נִבְחַר — אַתָּה בֵּן אוֹ אַתְּ בַּת?</div>
+
+      <div class="gender-row">
+        <button type="button" class="g-choice active" id="pick-boy-v3">👦 אֲנִי בֵּן</button>
+        <button type="button" class="g-choice" id="pick-girl-v3">👧 אֲנִי בַּת</button>
+      </div>
+
+      <input type="text" id="input-kid-name-v3" class="name-input" placeholder="כִּתְבוּ כָּאן אֶת הַשֵּׁם..." autocomplete="off" />
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;">
+        <button type="button" id="btn-returning-user" class="big-green-btn" style="font-size:19px;padding:12px 6px;">
+          🔄 מִשְׁתַּמֵּשׁ חוֹזֵר${savedProfile && savedProfile.name ? `<br><span style="font-size:14px;">(${savedProfile.name} • שָׁלָב ${savedProfile.stage || 1})</span>` : ""}
+        </button>
+        <button type="button" id="btn-brand-new-user" class="big-green-btn" style="background:linear-gradient(180deg,#fde047,#d97706);color:#111;box-shadow:0 5px 0 #78350f;font-size:19px;padding:12px 6px;">
+          ✨ מִשְׁתַּמֵּשׁ חָדָשׁ<br><span style="font-size:14px;">(הַתְחָלָה מֵחָדָשׁ)</span>
+        </button>
+      </div>
+    `;
+
+    // בחירת בן
+    document.getElementById("pick-boy-v3").onclick = function() {
+      window.userProfile.gender = "boy";
+      this.classList.add("active");
+      document.getElementById("pick-girl-v3").classList.remove("active");
+      window.sayHe("נבחר בן! כתוב את שמך ובחר משתמש חדש או משתמש חוזר.");
+    };
+
+    // בחירת בת
+    document.getElementById("pick-girl-v3").onclick = function() {
+      window.userProfile.gender = "girl";
+      this.classList.add("active");
+      document.getElementById("pick-boy-v3").classList.remove("active");
+      window.sayHe("נבחרה בת! כתבי את שמך ובחרי משתמשת חדשה או משתמשת חוזרת.");
+    };
+
+    // כפתור 1: משתמש חוזר (ממשיך מאותה נקודה, נקודות ומדבקות)
+    document.getElementById("btn-returning-user").onclick = function() {
+      let data = null;
+      try { data = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) {}
+      const typedName = (document.getElementById("input-kid-name-v3").value || "").trim();
+
+      if (!data || !data.name) {
+        window.sayHe("עדיין אין משחק שמור במכשיר הזה. לחצו על משתמש חדש כדי להתחיל!");
+        return;
+      }
+
+      const activeName = typedName || data.name;
+      window.userProfile.name = activeName;
+      if (data.gender) window.userProfile.gender = data.gender;
+
+      if (window.gameProgress) {
+        window.gameProgress.stage = data.stage || 1;
+        window.gameProgress.score = data.score || 0;
+      }
+      if (window.appState) {
+        window.appState.kidName = activeName;
+        window.appState.stage = data.stage || 1;
+        window.appState.score = data.score || 0;
+        window.appState.pet = data.pet || "dog";
+      }
+      if (window.stickerAlbumData) {
+        window.stickerAlbumData.coins = data.coins || 20;
+        window.stickerAlbumData.unlocked = new Set(data.unlocked || ["🐶"]);
+        window.stickerAlbumData.glued = new Set(data.glued || []);
+        if (typeof window.renderFullAlbum === "function") window.renderFullAlbum();
+      }
+
+      document.getElementById("hud-kid-name").innerHTML = `👋 שָׁלוֹם, <b style="color:#4ade80;">${activeName}</b>`;
+      document.getElementById("hud-score").textContent = data.score || 0;
+      document.getElementById("hud-stage").textContent = data.stage || 1;
+      document.getElementById("screen-register").style.display = "none";
+      document.getElementById("screen-pets").style.display = "none";
+
+      window.sayHe(`ברוך שובך ${activeName}! ממשיכים בדיוק משלב ${data.stage || 1}!`);
+      if (typeof window.nextQuestion === "function") window.nextQuestion();
+    };
+
+    // כפתור 2: משתמש חדש (מאפס נקודות ושלבים ומתחיל מההתחלה)
+    document.getElementById("btn-brand-new-user").onclick = function() {
+      const nm = (document.getElementById("input-kid-name-v3").value || "").trim();
+      if (!nm) {
+        window.sayHe("כתוב קודם את שמך בתיבה!");
+        return;
+      }
+
+      window.userProfile.name = nm;
+      if (window.gameProgress) {
+        window.gameProgress.stage = 1;
+        window.gameProgress.score = 0;
+      }
+      if (window.appState) {
+        window.appState.kidName = nm;
+        window.appState.stage = 1;
+        window.appState.score = 0;
+      }
+      if (window.stickerAlbumData) {
+        window.stickerAlbumData.coins = 20;
+        window.stickerAlbumData.unlocked = new Set(["🐶"]);
+        window.stickerAlbumData.glued = new Set();
+        if (typeof window.renderFullAlbum === "function") window.renderFullAlbum();
+      }
+
+      document.getElementById("hud-kid-name").innerHTML = `👋 שָׁלוֹם, <b style="color:#4ade80;">${nm}</b>`;
+      document.getElementById("hud-score").textContent = "0";
+      document.getElementById("hud-stage").textContent = "1";
+      document.getElementById("welcome-kid-title").textContent =
+        window.userProfile.gender === "girl"
+          ? `בְּרוּכָה הַבָּאָה, ${nm}! בַּחֲרִי חָבֵר לַמַּסְלוּל`
+          : `בָּרוּךְ הַבָּא, ${nm}! בְּחַר חָבֵר לַמַּסְלוּל`;
+
+      document.getElementById("screen-register").style.display = "none";
+      document.getElementById("screen-pets").style.display = "flex";
+
+      if (typeof window.saveKidProgress === "function") window.saveKidProgress();
+      window.sayHe(`ברוך הבא ${nm}! עכשיו בחר חיה מתוקה שתלווה אותך.`);
+    };
+  }
+})();
+</script>
+</body>
+</html>
+
 
   
 </body>
