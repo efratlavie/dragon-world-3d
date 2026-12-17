@@ -1486,6 +1486,154 @@
 })();
 </script>
   
+  <!-- === MASTER FIX: SPEAK AGAIN + NEXT QUESTIONS + WORLD MOVEMENT === -->
+<script>
+(function masterGameplayController() {
+  window.gameProgress = window.gameProgress || {
+    stage: 1,
+    score: 0,
+    world: "math",
+    scrollOffset: 0,
+    currentSpeech: "כמה זה שלוש ועוד שתיים?"
+  };
+
+  // 1. חיבור כפתור "הקרא לי שוב" לקריאת השאלה הנוכחית
+  const speakBtn = document.getElementById("btn-speak-q");
+  if (speakBtn) {
+    speakBtn.onclick = function() {
+      const qTextEl = document.getElementById("q-text");
+      const textToRead = window.gameProgress.currentSpeech || (qTextEl ? qTextEl.textContent : "");
+      if (typeof window.sayHe === "function") {
+        window.sayHe(textToRead);
+      }
+    };
+  }
+
+  // 2. סנכרון בחירת עולם (חשבון / אותיות / צורות)
+  document.querySelectorAll(".w-btn").forEach(btn => {
+    btn.addEventListener("click", function() {
+      window.gameProgress.world = btn.dataset.world || "math";
+      setTimeout(loadFreshQuestion, 50);
+    });
+  });
+
+  // 3. מחולל שאלות עצמאי מלא לכל 3 העולמות
+  const HEBREW_Q = [
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🦁 אַרְיֵה?", opts: ["א", "ב", "ל", "ש"], ans: "א", sp: "באיזו אות מתחילה המילה אריה?", hint: "הצליל הראשון של אריה הוא האות אלף!" },
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🏠 בַּיִת?", opts: ["ד", "ב", "כ", "מ"], ans: "ב", sp: "באיזו אות מתחילה המילה בית?", hint: "המילה בית מתחילה באות בית!" },
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🐶 כֶּלֶב?", opts: ["ק", "ג", "כ", "ב"], ans: "כ", sp: "באיזו אות מתחילה המילה כלב?", hint: "המילה כלב מתחילה באות כף!" },
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה ☀️ שֶׁמֶשׁ?", opts: ["ס", "ש", "מ", "א"], ans: "ש", sp: "באיזו אות מתחילה המילה שמש?", hint: "המילה שמש מתחילה באות שין!" },
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🍎 תַּפּוּחַ?", opts: ["ט", "ת", "פ", "ח"], ans: "ת", sp: "באיזו אות מתחילה המילה תפוח?", hint: "המילה תפוח מתחילה באות תו!" },
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🐱 חָתוּל?", opts: ["כ", "ח", "ק", "ת"], ans: "ח", sp: "באיזו אות מתחילה המילה חתול?", hint: "המילה חתול מתחילה באות חית!" }
+  ];
+
+  const LOGIC_Q = [
+    { q: "כַּמָּה צְלָעוֹת יֵשׁ לַמְּשֻׁלָּשׁ 🔺 ?", opts: ["2", "3", "4", "5"], ans: "3", sp: "כמה צלעות יש למשולש?", hint: "למשולש יש שלוש צלעות!" },
+    { q: "כַּמָּה צְלָעוֹת שָׁווֹת יֵשׁ לָרִבּוּעַ 🟦 ?", opts: ["3", "4", "5", "6"], ans: "4", sp: "כמה צלעות שוות יש לריבוע?", hint: "לריבוע יש ארבע צלעות שוות!" },
+    { q: "כַּמָּה פִּנּוֹת יֵשׁ לָעִגּוּל ⚽ ?", opts: ["0", "1", "2", "4"], ans: "0", sp: "כמה פינות יש לעיגול?", hint: "לעיגול אין פינות בכלל — אפס!" },
+    { q: "מָה יוֹצֵא דֹּפֶן: 🍎 תַּפּוּחַ, 🍌 בָּנָנָה, 👟 נַעַל, 🍇 עֲנָבִים?", opts: ["תַּפּוּחַ", "בָּנָנָה", "נַעַל", "עֲנָבִים"], ans: "נַעַל", sp: "מה יוצא דופן: תפוח, בננה, נעל, או ענבים?", hint: "נעל נועלים על הרגל והשאר פירות!" }
+  ];
+
+  function createMathItem() {
+    const isPlus = Math.random() < 0.6;
+    let a, b, ans, q, sp, hint;
+    if (isPlus) {
+      a = Math.floor(Math.random() * 9) + 1;
+      b = Math.floor(Math.random() * 9) + 1;
+      ans = String(a + b);
+      q = `כַּמָּה זֶה <span class="math-ltr">${a} + ${b}</span> ?`;
+      sp = `כמה זה ${a} ועוד ${b}?`;
+      hint = `מתחילים מ-${a} ומוסיפים עוד ${b} — ומגיעים ל-${ans}!`;
+    } else {
+      a = Math.floor(Math.random() * 9) + 5;
+      b = Math.floor(Math.random() * (a - 1)) + 1;
+      ans = String(a - b);
+      q = `כַּמָּה זֶה <span class="math-ltr">${a} - ${b}</span> ?`;
+      sp = `כמה זה ${a} פחות ${b}?`;
+      hint = `היו ${a} וירדו ${b} — נשארו ${ans}!`;
+    }
+    const opts = new Set([ans]);
+    while (opts.size < 4) {
+      opts.add(String(Math.max(0, Number(ans) + Math.floor(Math.random() * 7) - 3)));
+    }
+    return { q, opts: Array.from(opts).sort(() => Math.random() - 0.5), ans, sp, hint };
+  }
+
+  function loadFreshQuestion() {
+    const w = window.gameProgress.world;
+    let item;
+    if (w === "hebrew") {
+      item = HEBREW_Q[Math.floor(Math.random() * HEBREW_Q.length)];
+    } else if (w === "logic") {
+      item = LOGIC_Q[Math.floor(Math.random() * LOGIC_Q.length)];
+    } else {
+      item = createMathItem();
+    }
+
+    window.gameProgress.currentSpeech = item.sp;
+    const wNames = { math: "אִי הַחֶשְׁבּוֹן", hebrew: "יַעַר הָאוֹתִיּוֹת", logic: "כּוֹכַב הַצּוּרוֹת" };
+    const titleEl = document.getElementById("hud-world-title");
+    if (titleEl) titleEl.textContent = `${wNames[w] || wNames.math} • שָׁלָב ${window.gameProgress.stage}`;
+
+    const qEl = document.getElementById("q-text");
+    if (qEl) qEl.innerHTML = item.q;
+
+    const hintEl = document.getElementById("hint-panel");
+    if (hintEl) hintEl.style.display = "none";
+
+    const grid = document.getElementById("opts-grid");
+    if (grid) {
+      grid.innerHTML = "";
+      item.opts.forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "opt-btn";
+        b.textContent = opt;
+        b.onclick = function() {
+          if (opt === item.ans) {
+            b.style.background = "#16a34a";
+            b.style.borderColor = "#ffffff";
+            window.gameProgress.score += 10;
+            window.gameProgress.stage += 1;
+            window.gameProgress.scrollOffset += 60;
+            if (window.appState) {
+              window.appState.stage = window.gameProgress.stage;
+              window.appState.score = window.gameProgress.score;
+              window.appState.jumpTime = 1.4;
+            }
+            const scEl = document.getElementById("hud-score");
+            const stEl = document.getElementById("hud-stage");
+            if (scEl) scEl.textContent = window.gameProgress.score;
+            if (stEl) stEl.textContent = window.gameProgress.stage;
+
+            if (typeof window.sayHe === "function") {
+              window.sayHe("כל הכבוד! מצוין! מתקדמים בשביל!");
+            }
+            setTimeout(loadFreshQuestion, 1300);
+          } else {
+            b.style.background = "#dc2626";
+            if (hintEl) {
+              hintEl.style.display = "block";
+              hintEl.innerHTML = `💡 <b>לֹא נוֹרָא! בּוֹא נָבִין יַחַד:</b> ${item.hint}`;
+            }
+            if (typeof window.sayHe === "function") {
+              window.sayHe("לא נורא, בוא ננסה שוב. " + item.hint);
+            }
+          }
+        };
+        grid.appendChild(b);
+      });
+    }
+
+    if (typeof window.sayHe === "function") {
+      window.sayHe(item.sp);
+    }
+  }
+
+  // הפעלה ראשונית וחיבור לשאלה הבאה
+  window.nextQuestion = loadFreshQuestion;
+  setTimeout(loadFreshQuestion, 300);
+})();
+</script>
   
 </body>
 </html>
