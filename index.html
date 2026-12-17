@@ -2267,6 +2267,89 @@
   }
 })();
 </script>
+  <!-- === GIVE STICKER REWARD ONLY EVERY 5 STAGES (MILESTONE) === -->
+<script>
+(function setStickerEvery5Stages() {
+  // הסתרת חלון הזכייה המיידי של כל שלב בודד
+  const styleFix = document.createElement("style");
+  styleFix.textContent = "#sticker-popup-overlay { display: none !important; }";
+  document.head.appendChild(styleFix);
+
+  const MILESTONE_STICKERS = [
+    { icon: "🐱", label: "מִיצִי הַחֲתַלְתּוּל (סִדְרַת הַחַיּוֹת)" },
+    { icon: "🐰", label: "שֶׁלֶג הָאַרְנָבוֹן (סִדְרַת הַחַיּוֹת)" },
+    { icon: "🦁", label: "מֶלֶךְ הָאֲרָיוֹת (סִדְרַת הַחַיּוֹת)" },
+    { icon: "🚀", label: "טִיל הַחָלָל (סִדְרַת הַחָלָל)" },
+    { icon: "🛸", label: "חֲלָלִית הַקְּסָמִים (סִדְרַת הַחָלָל)" },
+    { icon: "🌟", label: "כּוֹכַב הַזָּהָב (סִדְרַת הַחָלָל)" },
+    { icon: "🌙", label: "יָרֵחַ מְחַיֵּךְ (סִדְרַת הַחָלָל)" },
+    { icon: "🍎", label: "תַּפּוּחַ אָדֹם (סִדְרַת הַפֵּרוֹת)" },
+    { icon: "🍌", label: "בָּנָנָה מְתוּקָה (סִדְרַת הַפֵּרוֹת)" },
+    { icon: "🍓", label: "תּוּת שָׂדֶה (סִדְרַת הַפֵּרוֹת)" },
+    { icon: "🍉", label: "אֲבַטִּיחַ קַיִץ (סִדְרַת הַפֵּרוֹת)" }
+  ];
+
+  // יצירת חלון זכייה חגיגי שמופעל אך ורק כל 5 שלבים!
+  const milestoneModal = document.createElement("div");
+  milestoneModal.id = "milestone-sticker-modal";
+  milestoneModal.style.cssText = "display:none;position:fixed;inset:0;z-index:160;background:rgba(0,0,0,0.86);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:16px;direction:rtl;";
+  milestoneModal.innerHTML = `
+    <div class="sticker-pop-card">
+      <div style="font-size:20px;font-weight:700;color:#93c5fd;">🏆 הִשְׁלַמְתָּ 5 שְׁלָבִים בַּמַּסְלוּל! 🏆</div>
+      <div style="font-size:28px;font-weight:700;color:#fde047;margin-top:4px;">כָּל הַכָּבוֹד! זָכִיתָ בְּמַדְבֵּקָה לָאַלְבּוֹם!</div>
+      <div class="sticker-big-badge" id="ms-sticker-icon">🐱</div>
+      <div style="font-size:18px;color:#e2e8f0;margin:10px 0 16px 0;" id="ms-sticker-text"></div>
+      <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+        <button type="button" id="ms-open-album" class="big-green-btn" style="background:linear-gradient(180deg,#fde047,#d97706);color:#111;box-shadow:0 5px 0 #78350f;">
+          📒 פְּתַח אַלְבּוֹם וְהַדְבֵּק עַכְשָׁו!
+        </button>
+        <button type="button" id="ms-close" class="nav-btn" style="padding:11px;font-size:17px;">
+          ➡️ הַמְשֵׁךְ לַחֲמִישִׁיָּה הַבָּאָה
+        </button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(milestoneModal);
+
+  let trackedStage = (window.gameProgress && window.gameProgress.stage) || 1;
+  let stickerPointer = 0;
+
+  document.getElementById("ms-open-album").onclick = function() {
+    milestoneModal.style.display = "none";
+    const btn = document.getElementById("floating-album-btn");
+    if (btn) btn.click();
+  };
+
+  document.getElementById("ms-close").onclick = function() {
+    milestoneModal.style.display = "none";
+  };
+
+  setInterval(() => {
+    const cur = (window.gameProgress && window.gameProgress.stage) ||
+                (window.appState && window.appState.stage) || 1;
+    if (cur > trackedStage) {
+      trackedStage = cur;
+      // בדיקה: נותן מדבקה רק כשמסיימים 5 שלבים (שלב 6, 11, 16 וכו')
+      if ((cur - 1) % 5 === 0) {
+        const reward = MILESTONE_STICKERS[stickerPointer % MILESTONE_STICKERS.length];
+        stickerPointer += 1;
+        if (window.stickerAlbumData) {
+          window.stickerAlbumData.unlocked.add(reward.icon);
+        }
+        document.getElementById("ms-sticker-icon").textContent = reward.icon;
+        document.getElementById("ms-sticker-text").innerHTML =
+          `פָּתַרְתָּ 5 שְׁלָבִים רְצוּפִים וְזָכִיתָ בְּ:<br><b style="color:#fde047;">${reward.label}</b>`;
+        milestoneModal.style.display = "flex";
+
+        const kid = (window.appState && window.appState.kidName) ? window.appState.kidName : "";
+        if (typeof window.sayHe === "function") {
+          window.sayHe(`וואו, כל הכבוד ${kid}! סיימת חמישה שלבים וזכית במדבקה חדשה לאלבום!`);
+        }
+      }
+    }
+  }, 450);
+})();
+</script>
   
 
   
