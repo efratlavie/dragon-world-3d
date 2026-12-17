@@ -3,538 +3,651 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b0f19" />
-  <title>ממלכת הדרקונים 3D - חוויה מוחשית</title>
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>עולם כיתה א' 3D - לומדים, משחקים ומטפלים בחיות!</title>
+  <link rel="stylesheet" href="https://googleapis.com" />
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; font-family: 'Rubik', 'Segoe UI', Arial, sans-serif; }
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #090d16; color: #fff; }
-    #game-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    #scene-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-    .rpg-top {
+    /* חלונות פתיחה (הרשמה ובחירת חיה) */
+    .full-overlay {
+      position: fixed; inset: 0; z-index: 120;
+      background: radial-gradient(circle at top, #0369a1, #090d16);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .hero-card {
+      background: rgba(15, 23, 42, 0.96); border: 3px solid #facc15; border-radius: 28px;
+      padding: 22px 18px; max-width: 480px; width: 100%; text-align: center;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.9);
+    }
+    .name-input {
+      width: 100%; padding: 13px; margin: 14px 0; border-radius: 16px;
+      border: 2.5px solid #38bdf8; background: #1e293b; color: #fde047;
+      font-size: 22px; font-weight: 900; text-align: center; outline: none;
+    }
+    .pet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+    .pet-card {
+      background: #1e293b; border: 2.5px solid #475569; border-radius: 18px; padding: 12px 6px;
+      cursor: pointer; transition: 0.15s;
+    }
+    .pet-card.selected { border-color: #facc15; background: #1e3a8a; transform: scale(1.04); }
+    .big-green-btn {
+      width: 100%; background: linear-gradient(180deg, #4ade80, #16a34a); color: #052e16;
+      border: 2px solid #fff; border-radius: 999px; padding: 13px; font-size: 18px; font-weight: 900;
+      cursor: pointer; box-shadow: 0 5px 0 #14532d;
+    }
+
+    /* סרגל עליון מותאם לנייד */
+    .top-hud {
       position: fixed; top: 8px; right: 8px; left: 8px; z-index: 30;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none;
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between; pointer-events: none;
     }
-    .profile-card {
-      pointer-events: auto; display: flex; align-items: center; gap: 8px;
-      background: linear-gradient(135deg, rgba(15,23,42,0.92), rgba(30,27,75,0.92));
-      border: 2px solid #d4af37; border-radius: 16px; padding: 5px 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.75);
+    .status-pill {
+      pointer-events: auto; background: rgba(15, 23, 42, 0.92); border: 2px solid #facc15;
+      border-radius: 999px; padding: 5px 12px; font-weight: 900; font-size: 13px;
+      display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 12px rgba(0,0,0,0.65);
     }
-    .avatar-ring {
-      width: 42px; height: 42px; border-radius: 50%; border: 2.5px solid #ffd700;
-      background: radial-gradient(circle, #f59e0b, #78350f); display: flex; align-items: center; justify-content: center;
-      font-size: 22px; position: relative;
+    .nav-pills { pointer-events: auto; display: flex; gap: 5px; flex-wrap: wrap; }
+    .nav-btn {
+      border: 2px solid #fff; border-radius: 999px; padding: 6px 11px;
+      font-weight: 900; font-size: 12.5px; cursor: pointer; color: #fff;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
     }
-    .lvl-tag {
-      position: absolute; bottom: -5px; background: #111827; border: 1px solid #ffd700;
-      color: #ffd700; font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 8px;
-    }
-    .hp-bar { width: 105px; height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 3px; border: 1px solid #475569; }
-    .hp-fill { height: 100%; background: linear-gradient(90deg, #22c55e, #86efac); width: 80%; transition: width 0.25s; }
-    .mp-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #38bdf8); width: 85%; transition: width 0.25s; }
+    .nav-btn.tutor { background: linear-gradient(180deg, #a78bfa, #7c3aed); }
+    .nav-btn.games { background: linear-gradient(180deg, #f472b6, #db2777); }
+    .nav-btn.guide { background: linear-gradient(180deg, #fde047, #d97706); color: #111; }
 
-    .currencies { pointer-events: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .curr-pill {
-      background: rgba(15, 23, 42, 0.9); border: 1.5px solid #d4af37; border-radius: 999px;
-      padding: 4px 11px; font-weight: 900; font-size: 13px; display: flex; align-items: center; gap: 5px;
+    /* אמצע מסך: עולמות מצד שמאל וטיפול בחיה מצד ימין */
+    .mid-panels {
+      position: fixed; top: 54px; right: 8px; left: 8px; z-index: 26;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none;
     }
-    .top-nav-btns { pointer-events: auto; display: flex; gap: 5px; }
-    .nav-icon-btn {
-      background: linear-gradient(180deg, #27272a, #09090b); border: 1.5px solid #d4af37; color: #fde047;
-      border-radius: 10px; padding: 5px 8px; font-size: 11px; font-weight: 800; cursor: pointer; text-align: center;
+    .worlds-col { pointer-events: auto; display: flex; flex-direction: column; gap: 5px; max-width: 48%; }
+    .w-btn {
+      background: rgba(15, 23, 42, 0.92); border: 2px solid #facc15; color: #fef08a;
+      border-radius: 12px; padding: 7px 10px; font-weight: 900; font-size: 12px; cursor: pointer; text-align: right;
     }
+    .w-btn.active { background: linear-gradient(90deg, #f59e0b, #d97706); color: #111; border-color: #fff; }
 
-    .side-menu { position: fixed; top: 72px; right: 10px; z-index: 25; display: flex; flex-direction: column; gap: 6px; }
-    .side-btn {
-      background: linear-gradient(90deg, rgba(15,23,42,0.92), rgba(30,41,59,0.85));
-      border: 1.5px solid #d4af37; border-right: 4px solid #ffd700; color: #fef08a;
-      border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 900; cursor: pointer;
-      display: flex; align-items: center; gap: 6px; box-shadow: 0 3px 10px rgba(0,0,0,0.6);
+    .pet-box {
+      pointer-events: auto; width: 175px; max-width: 48%;
+      background: rgba(15, 23, 42, 0.92); border: 2px solid #38bdf8; border-radius: 16px; padding: 8px 10px;
     }
-
-    .left-hud { position: fixed; top: 68px; left: 10px; z-index: 25; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .minimap-circle {
-      width: 118px; height: 118px; border-radius: 50%; border: 3px solid #d4af37;
-      background: #0f172a; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,0.85);
+    .cry-alert {
+      display: none; background: #fee2e2; color: #991b1b; border: 1.5px solid #ef4444;
+      border-radius: 10px; padding: 4px 6px; font-size: 11px; font-weight: 900; text-align: center; margin-bottom: 5px;
     }
-    .quest-panel {
-      background: rgba(15, 23, 42, 0.88); border: 1.5px solid #d4af37; border-radius: 12px;
-      padding: 8px 10px; width: 172px; font-size: 11.5px;
-    }
-    .quest-title { color: #ffd700; font-weight: 900; border-bottom: 1px solid rgba(212,175,55,0.3); padding-bottom: 3px; margin-bottom: 5px; }
-
-    .bottom-hud {
-      position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%); z-index: 30;
-      display: flex; flex-direction: column; align-items: center; gap: 6px; width: min(520px, 94vw); pointer-events: none;
-    }
-    .skills-row { pointer-events: auto; display: flex; gap: 8px; align-items: center; }
-    .skill-slot {
-      width: 52px; height: 52px; border-radius: 12px; border: 2px solid #ffd700;
-      background: radial-gradient(circle, #334155, #0f172a); color: #fff; font-size: 22px;
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.8);
-    }
-    .skill-slot.dragon-call { width: 60px; height: 60px; border-radius: 50%; border: 3px solid #fde047; background: radial-gradient(circle, #b45309, #451a03); font-size: 26px; }
-    .exp-wrap {
-      width: 100%; height: 14px; background: rgba(15,23,42,0.92); border: 1.5px solid #d4af37;
-      border-radius: 999px; overflow: hidden; position: relative;
-    }
-    .exp-fill { height: 100%; width: 45%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.3s; }
-    .exp-text { position: absolute; inset: 0; text-align: center; font-size: 10px; font-weight: 900; line-height: 12px; text-shadow: 0 1px 2px #000; }
-
-    .joy-pad {
-      position: fixed; bottom: 76px; left: 16px; z-index: 28; width: 105px; height: 105px;
-      border-radius: 50%; background: rgba(255,255,255,0.12); border: 2px solid rgba(255,215,0,0.5); touch-action: none;
-    }
-    .joy-stick {
-      position: absolute; top: 31px; left: 31px; width: 42px; height: 42px; border-radius: 50%;
-      background: radial-gradient(circle, #fde047, #b45309); border: 2px solid #fff; pointer-events: none;
+    .bar-track { width: 100%; height: 7px; background: #1e293b; border-radius: 99px; margin: 2px 0 5px 0; overflow: hidden; }
+    .bar-val { height: 100%; border-radius: 99px; transition: width 0.3s; }
+    .care-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 5px; }
+    .c-btn {
+      background: #1e293b; border: 1.5px solid #38bdf8; color: #fff; border-radius: 8px;
+      padding: 5px 2px; font-size: 11px; font-weight: 800; cursor: pointer;
     }
 
-    #toast-rpg {
-      position: fixed; top: 75px; left: 50%; transform: translateX(-50%); z-index: 40;
-      background: rgba(15,23,42,0.95); border: 2px solid #ffd700; color: #fef08a;
-      padding: 7px 18px; border-radius: 999px; font-weight: 900; font-size: 13.5px; opacity: 0; transition: opacity 0.25s; pointer-events: none;
+    /* כרטיס תרגיל תחתון מותאם לנייד */
+    .task-dock {
+      position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 32;
+      width: min(560px, 95vw); background: rgba(15, 23, 42, 0.96); border: 3px solid #facc15;
+      border-radius: 22px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.85);
+    }
+    .q-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .voice-btn {
+      background: #38bdf8; color: #0f172a; border: none; border-radius: 999px;
+      padding: 4px 11px; font-weight: 900; font-size: 12px; cursor: pointer;
+    }
+    .q-title { font-size: 19px; font-weight: 900; text-align: center; color: #fef08a; margin: 4px 0 10px 0; }
+    .opts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .opt-btn {
+      background: linear-gradient(180deg, #1e293b, #0f172a); border: 2px solid #38bdf8; color: #fff;
+      border-radius: 14px; padding: 10px; font-size: 17px; font-weight: 900; cursor: pointer;
+    }
+    .hint-panel {
+      display: none; margin-top: 8px; background: rgba(250, 204, 21, 0.16); border: 2px solid #facc15;
+      border-radius: 12px; padding: 8px 10px; color: #fef9c3; font-size: 13.5px; font-weight: 800; line-height: 1.45;
+    }
+
+    /* חלונות קופצים (מורה פרטי, משחקים, הדרכה) */
+    .modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 95;
+      background: rgba(0,0,0,0.88); backdrop-filter: blur(5px); padding: 12px; overflow-y: auto;
+    }
+    .modal-box {
+      max-width: 540px; margin: 12px auto; background: #0f172a; border: 3px solid #f472b6;
+      border-radius: 24px; padding: 16px;
+    }
+    .cats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 10px 0; }
+    .cat-tab {
+      background: #1e293b; border: 2px solid #64748b; color: #e2e8f0;
+      border-radius: 12px; padding: 9px 6px; font-weight: 900; font-size: 13px; cursor: pointer;
+    }
+    .cat-tab.active { background: linear-gradient(180deg, #fde047, #d97706); color: #111; border-color: #fff; }
+    .play-box { background: #1e293b; border-radius: 16px; padding: 12px; margin-top: 8px; min-height: 200px; text-align: center; }
+    .balloon {
+      display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 74px;
+      border-radius: 50%; margin: 5px; font-size: 19px; font-weight: 900; color: #fff; border: 2px solid #fff; cursor: pointer;
+    }
+    .mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+    .mem-card {
+      background: #0284c7; border: 2px solid #fff; border-radius: 12px; height: 58px;
+      font-size: 18px; font-weight: 900; color: #fff; cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div class="rpg-top">
-    <div class="profile-card">
-      <div class="avatar-ring">🧝‍♀️<span class="lvl-tag" id="ui-lvl">Lv.1</span></div>
-      <div>
-        <div style="font-weight:900;font-size:13.5px;color:#fde047;">אפרת • מאלפת דרקונים</div>
-        <div class="hp-bar"><div class="hp-fill" id="bar-hunger" title="שובע"></div></div>
-        <div class="hp-bar"><div class="mp-fill" id="bar-energy" title="אנרגיה"></div></div>
+  <!-- שלב 1: מסך הרשמה קולי בעברית -->
+  <div class="full-overlay" id="screen-register">
+    <div class="hero-card">
+      <div style="font-size:48px;">👋🌟</div>
+      <div style="font-size:25px;font-weight:900;color:#facc15;">ברוך הבא! מה שמך?</div>
+      <div style="font-size:14.5px;color:#e2e8f0;margin-top:6px;">כתבו כאן את השם שלכם כדי שנוכל לברך אתכם ולהתחיל:</div>
+      <input type="text" id="input-kid-name" class="name-input" placeholder="הקלידו כאן את השם..." autocomplete="off" />
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="btn-voice-ask" style="background:#38bdf8;color:#0f172a;border:none;border-radius:999px;padding:0 16px;font-weight:900;font-size:18px;cursor:pointer;">🔊</button>
+        <button type="button" id="btn-save-name" class="big-green-btn" style="background:linear-gradient(180deg,#fde047,#d97706);color:#111;box-shadow:0 5px 0 #78350f;">✨ המשך</button>
       </div>
     </div>
-
-    <div class="currencies">
-      <div class="curr-pill">💰 <span id="ui-coins">250</span></div>
-      <div class="curr-pill">💎 <span id="ui-gems">50</span></div>
-      <div class="curr-pill">🥚 <span id="ui-eggs">1</span></div>
-    </div>
-
-    <div class="top-nav-btns">
-      <button class="nav-icon-btn" id="btn-home">🏠<br>בית</button>
-      <button class="nav-icon-btn" id="btn-install">📲<br>התקן</button>
+  </div>
+    <!-- שלב 2: בחירת חיה מלווה -->
+  <div class="full-overlay" id="screen-pets" style="display:none;z-index:110;">
+    <div class="hero-card">
+      <div style="font-size:22px;font-weight:900;color:#facc15;" id="welcome-kid-title">ברוך הבא! בחר חבר למסלול</div>
+      <div style="font-size:14px;color:#cbd5e1;margin-top:4px;">החיה תלווה אותך, תקפוץ שתצליח ותבקש אוכל ומים בין לבין:</div>
+      <div class="pet-grid">
+        <div class="pet-card selected" data-pet="dog"><div style="font-size:38px;">🐶</div><div style="font-weight:900;font-size:13px;">שוקו הכלבלב</div></div>
+        <div class="pet-card" data-pet="cat"><div style="font-size:38px;">🐱</div><div style="font-weight:900;font-size:13px;">מיצי החתלתול</div></div>
+        <div class="pet-card" data-pet="bunny"><div style="font-size:38px;">🐰</div><div style="font-weight:900;font-size:13px;">שלג הארנבון</div></div>
+      </div>
+      <button class="big-green-btn" id="btn-enter-world">🚀 יוצאים להרפתקה!</button>
     </div>
   </div>
 
-  <div class="side-menu">
-    <button class="side-btn" id="btn-go-forest">🌲 יער הציד</button>
-    <button class="side-btn" id="btn-go-arena">🎯 זירת אימון</button>
-    <button class="side-btn" id="btn-feed-dragon">🍖 זרוק בשר לדרקון</button>
-    <button class="side-btn" id="btn-hatch">🐣 הנח ביצה לבקיעה</button>
-  </div>
-
-  <div class="left-hud">
-    <div class="minimap-circle"><canvas id="mm-canvas" width="118" height="118"></canvas></div>
-    <div class="quest-panel">
-      <div class="quest-title">📜 משימות פעילות</div>
-      <div id="q-targets">🎯 פגע במטרות (<b id="qt-cnt">0</b>/3)</div>
-      <div id="q-coins" style="margin-top:3px;">💰 אסוף מטבעות (<b id="qc-cnt">0</b>/5)</div>
+  <!-- סרגל עליון -->
+  <div class="top-hud">
+    <div class="status-pill">
+      <span id="hud-kid-name">👋 שלום</span>
+      <span>|</span>
+      <span>⭐ <b id="hud-score" style="color:#facc15;">0</b></span>
+      <span>|</span>
+      <span>🏆 שלב <b id="hud-stage" style="color:#4ade80;">1</b></span>
+    </div>
+    <div class="nav-pills">
+      <button class="nav-btn tutor" id="open-tutor">👩‍🏫 מורה פרטי</button>
+      <button class="nav-btn games" id="open-games">🎮 משחקים</button>
+      <button class="nav-btn guide" id="open-guide">📖 הדרכה</button>
+      <button class="nav-btn" id="install-phone">📲 לנייד</button>
     </div>
   </div>
 
-  <div id="toast-rpg"></div>
-  <div class="joy-pad" id="joy-pad"><div class="joy-stick" id="joy-stick"></div></div>
-
-  <div class="bottom-hud">
-    <div class="skills-row">
-      <button class="skill-slot" id="sk-fire" title="ירי כדור אש למטרה">🔥</button>
-      <button class="skill-slot" id="sk-ice" title="ירי כדור קרח">❄️</button>
-      <button class="skill-slot dragon-call" id="sk-dragon" title="זינוק סיבובי באוויר">🐉</button>
-      <button class="skill-slot" id="sk-meat" title="זרוק אוכל לדרקון">🍖</button>
+  <!-- פאנלים אמצעיים: עולמות + טיפול בחיה -->
+  <div class="mid-panels">
+    <div class="worlds-col">
+      <button class="w-btn active" data-world="math">🔢 אי החשבון</button>
+      <button class="w-btn" data-world="hebrew">🔤 יער האותיות</button>
+      <button class="w-btn" data-world="logic">🔷 כוכב הצורות</button>
     </div>
-    <div class="exp-wrap">
-      <div class="exp-fill" id="bar-exp"></div>
-      <div class="exp-text" id="txt-exp">EXP 45 / 100</div>
+
+    <div class="pet-box">
+      <div style="font-weight:900;font-size:12.5px;color:#38bdf8;margin-bottom:3px;" id="hud-pet-name">🐶 שוקו</div>
+      <div class="cry-alert" id="pet-cry">😢 אני רעב וצמא!</div>
+      <div style="font-size:10.5px;">🍎 שובע</div>
+      <div class="bar-track"><div id="bar-food" class="bar-val" style="width:80%;background:#4ade80;"></div></div>
+      <div style="font-size:10.5px;">💧 שמחה</div>
+      <div class="bar-track"><div id="bar-happy" class="bar-val" style="width:85%;background:#38bdf8;"></div></div>
+      <div class="care-row">
+        <button class="c-btn" id="do-feed">🍎 אוכל</button>
+        <button class="c-btn" id="do-water">💧 מים</button>
+        <button class="c-btn" id="do-pet">❤️ ליטוף</button>
+      </div>
     </div>
   </div>
 
-  <canvas id="game-canvas"></canvas>
-   <script>
-    (function bootThree() {
+  <!-- כרטיס התרגיל הפעיל -->
+  <div class="task-dock">
+    <div class="q-top">
+      <span style="font-size:12px;color:#93c5fd;font-weight:800;" id="hud-world-title">אי החשבון • שלב 1</span>
+      <button class="voice-btn" id="btn-speak-q">🔊 הקרא לי שוב</button>
+    </div>
+    <div class="q-title" id="q-text">כמה זה 3 + 2 ?</div>
+    <div class="opts-grid" id="opts-grid"></div>
+    <div class="hint-panel" id="hint-panel"></div>
+  </div>
+
+  <!-- חלון מורה פרטי לפי קטגוריות -->
+  <div class="modal-bg" id="modal-tutor">
+    <div class="modal-box" style="border-color:#a78bfa;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:19px;font-weight:900;color:#c4b5fd;">👩‍🏫 מורה פרטי בעברית (לפי קטגוריות)</span>
+        <button id="close-tutor" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer;">✕</button>
+      </div>
+      <div class="cats-grid">
+        <button class="cat-tab active" data-tcat="math">➕ חשבון וספירה</button>
+        <button class="cat-tab" data-tcat="letters">🔤 אותיות וצלילים</button>
+        <button class="cat-tab" data-tcat="reading">📖 קריאה ראשונה</button>
+        <button class="cat-tab" data-tcat="shapes">🔷 צורות והיגיון</button>
+      </div>
+      <div class="play-box" style="text-align:right;">
+        <div id="t-title" style="font-size:17px;font-weight:900;color:#fde047;"></div>
+        <div id="t-visual" style="font-size:23px;text-align:center;margin:10px 0;"></div>
+        <div id="t-desc" style="font-size:15px;line-height:1.55;"></div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="nav-btn" id="t-replay" style="flex:1;padding:10px;">🔊 הקרא הסבר</button>
+          <button class="nav-btn games" id="t-next" style="flex:1;padding:10px;">➡️ שיעור הבא</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- חלון עולם המשחקים -->
+  <div class="modal-bg" id="modal-games">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:19px;font-weight:900;color:#f472b6;">🎮 עולם המשחקים של כיתה א'</span>
+        <button id="close-games" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer;">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;">
+        <button class="nav-btn" id="g-balloons">🎈 בלונים</button>
+        <button class="nav-btn games" id="g-apples">🍎 תפוחים</button>
+        <button class="nav-btn tutor" id="g-memory">🧠 זיכרון</button>
+      </div>
+      <div class="play-box" id="games-stage"></div>
+    </div>
+  </div>
+
+  <!-- חלון הדרכה בעברית -->
+  <div class="modal-bg" id="modal-guide">
+    <div class="modal-box" style="border-color:#facc15;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:19px;font-weight:900;color:#facc15;">📖 הדרכה לילד ולהורה</span>
+        <button id="close-guide" style="background:#ef4444;color:#fff;border:none;border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer;">✕</button>
+      </div>
+      <div style="font-size:14.5px;line-height:1.6;margin-top:10px;">
+        <p><b>1. הקראה אישית בעברית:</b> המערכת מקריאה כל שאלה וכל הסבר בקול ברור ופונה לילד בשמו.</p>
+        <p><b>2. הסבר קליל לטעויות:</b> בכל טעות מופיע הסבר ויזואלי וקולי שמלמד איך לפתור עד שמצליחים.</p>
+        <p><b>3. מורה פרטי וירטואלי:</b> לחצו על <b>👩‍🏫 מורה פרטי</b> לשיעורים מסודרים ב-4 קטגוריות.</p>
+        <p><b>4. טיפול בחיה המלווה:</b> כשהחיה רעבה או צמאה היא בוכה — האכילו, השקו ולטפו אותה לנקודות בונוס!</p>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="scene-canvas"></canvas>
+
+    <script>
+    const appState = {
+      kidName: "", pet: "dog", score: 0, stage: 1, world: "math",
+      food: 80, happy: 85, curQ: null, jumpTime: 0
+    };
+
+    function sayHe(txt) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = "he-IL"; u.rate = 0.96; u.pitch = 1.08;
+      window.speechSynthesis.speak(u);
+    }
+
+    // הרשמה קולית בכניסה
+    setTimeout(() => sayHe("ברוך הבא! מה שמך?"), 500);
+    document.getElementById("btn-voice-ask").onclick = () => sayHe("ברוך הבא! מה שמך?");
+
+    function finishRegister() {
+      const val = (document.getElementById("input-kid-name").value || "").trim();
+      if (!val) { sayHe("כתוב קודם את שמך בתיבה!"); return; }
+      appState.kidName = val;
+      document.getElementById("hud-kid-name").innerHTML = `👋 שלום, <b style="color:#4ade80;">${val}</b>`;
+      document.getElementById("welcome-kid-title").textContent = `ברוך הבא, ${val}! בחר חבר למסלול`;
+      document.getElementById("screen-register").style.display = "none";
+      document.getElementById("screen-pets").style.display = "flex";
+      sayHe(`ברוך הבא, ${val}! איזה כיף שהצטרפת אלינו! עכשיו בחר חיה מתוקה שתלווה אותך.`);
+    }
+    document.getElementById("btn-save-name").onclick = finishRegister;
+    document.getElementById("input-kid-name").addEventListener("keydown", e => { if (e.key === "Enter") finishRegister(); });
+
+    // בחירת חיה
+    document.querySelectorAll(".pet-card").forEach(c => {
+      c.onclick = () => {
+        document.querySelectorAll(".pet-card").forEach(x => x.classList.remove("selected"));
+        c.classList.add("selected");
+        appState.pet = c.dataset.pet;
+      };
+    });
+
+    document.getElementById("btn-enter-world").onclick = () => {
+      document.getElementById("screen-pets").style.display = "none";
+      const titles = { dog: "🐶 שוקו הכלבלב", cat: "🐱 מיצי החתלתול", bunny: "🐰 שלג הארנבון" };
+      document.getElementById("hud-pet-name").textContent = titles[appState.pet];
+      if (typeof window.setPetModel3D === "function") window.setPetModel3D(appState.pet);
+      nextQuestion();
+    };
+
+    const BANK = {
+      math: [
+        { q: "כמה זה 3 + 2 ?", opts: ["4", "5", "6", "7"], ans: "5", sp: "כמה זה שלוש ועוד שתיים?", hint: "בוא נספור יחד: 3 תפוחים 🍎🍎🍎 ועוד 2 תפוחים 🍎🍎 — ביחד 4, 5! התשובה היא 5." },
+        { q: "כמה זה 8 - 3 ?", opts: ["4", "5", "6", "3"], ans: "5", sp: "כמה זה שמונה פחות שלוש?", hint: "היו 8 בלונים והתפוצצו 3. נספור לאחור: 7, 6, 5! נשארו 5." },
+        { q: "איזה מספר גדול יותר: 9 או 6 ?", opts: ["6", "9", "שווים", "4"], ans: "9", sp: "איזה מספר גדול יותר, תשע או שש?", hint: "בספירה 1 עד 9, המספר 9 מגיע אחרי 6 ולכן 9 גדול יותר!" },
+        { q: "השלימו: 2, 4, 6, __", opts: ["7", "8", "9", "10"], ans: "8", sp: "השלימו את הסדרה: שתיים, ארבע, שש, ומה בא אחר כך?", hint: "קופצים בכל צעד ב-2! אחרי 6 מוסיפים עוד 2 ומגיעים ל-8." },
+        { q: "כמה זה 5 + 5 ?", opts: ["8", "9", "10", "12"], ans: "10", sp: "כמה זה חמש ועוד חמש?", hint: "5 אצבעות ביד אחת ועוד 5 ביד השנייה שווה 10!" }
+      ],
+      hebrew: [
+        { q: "באיזו אות מתחילה המילה 🍎 תפוח?", opts: ["ת", "א", "ב", "ש"], ans: "ת", sp: "באיזו אות מתחילה המילה תפוח?", hint: "הצליל הראשון של תַּ-פּוּחַ הוא תַּ — זו האות ת'!" },
+        { q: "באיזו אות מתחילה המילה 🐶 כלב?", opts: ["ג", "כ", "ל", "מ"], ans: "כ", sp: "באיזו אות מתחילה המילה כלב?", hint: "הצליל הראשון במילה כֶּ-לֶב הוא כֶּ — האות כ'!" },
+        { q: "איזו אות חסרה במילה: שֶׁ_ֶשׁ ☀️ ?", opts: ["מ", "נ", "ל", "ר"], ans: "מ", sp: "איזו אות חסרה במילה שמש?", hint: "נגיד לאט: שֶׁ - מֶ - שׁ. באמצע שומעים את האות מ'!" },
+        { q: "באיזו אות מתחילה המילה 🍌 בננה?", opts: ["ד", "ב", "ה", "פ"], ans: "ב", sp: "באיזו אות מתחילה המילה בננה?", hint: "הצליל הראשון במילה בַּ-נָ-נָה הוא בַּ — זו האות ב'!" }
+      ],
+      logic: [
+        { q: "כמה צלעות יש למשולש 🔺 ?", opts: ["2", "3", "4", "5"], ans: "3", sp: "כמה צלעות יש למשולש?", hint: "המילה מְשֻׁלָּשׁ מגיעה מהמספר שלוש! יש לו 3 צלעות." },
+        { q: "מה יוצא דופן: 🐶 כלב, 🐱 חתול, 🚗 מכונית?", opts: ["כלב", "חתול", "מכונית", "כולם"], ans: "מכונית", sp: "מה יוצא דופן: כלב, חתול, או מכונית?", hint: "כלב וחתול הם בעלי חיים, אבל מכונית היא כלי רכב!" },
+        { q: "איזו צורה דומה לכדורגל ⚽ ?", opts: ["ריבוע", "משולש", "עיגול", "מלבן"], ans: "עיגול", sp: "איזו צורה דומה לכדורגל?", hint: "לכדורגל אין פינות והוא עגול לגמרי — כמו עיגול!" }
+      ]
+    };
+
+    function nextQuestion() {
+      const list = BANK[appState.world] || BANK.math;
+      const item = list[Math.floor(Math.random() * list.length)];
+      appState.curQ = item;
+      const wNames = { math: "אי החשבון", hebrew: "יער האותיות", logic: "כוכב הצורות" };
+      document.getElementById("hud-world-title").textContent = `${wNames[appState.world]} • שלב ${appState.stage}`;
+      document.getElementById("q-text").textContent = item.q;
+      document.getElementById("hint-panel").style.display = "none";
+
+      const grid = document.getElementById("opts-grid");
+      grid.innerHTML = "";
+      item.opts.forEach(o => {
+        const b = document.createElement("button");
+        b.className = "opt-btn"; b.textContent = o;
+        b.onclick = () => verifyAns(o, b);
+        grid.appendChild(b);
+      });
+      sayHe(item.sp);
+    }
+
+    function verifyAns(val, btn) {
+      const hintBox = document.getElementById("hint-panel");
+      if (val === appState.curQ.ans) {
+        btn.style.background = "#16a34a"; btn.style.borderColor = "#fff";
+        appState.score += 10; appState.stage += 1; appState.jumpTime = 1.2;
+        document.getElementById("hud-score").textContent = appState.score;
+        document.getElementById("hud-stage").textContent = appState.stage;
+        hintBox.style.display = "none";
+        sayHe(`כל הכבוד ${appState.kidName}! תשובה מדהימה!`);
+        setTimeout(nextQuestion, 1500);
+      } else {
+        btn.style.background = "#dc2626";
+        hintBox.style.display = "block";
+        hintBox.innerHTML = `💡 <b>לא נורא ${appState.kidName}! בוא נבין יחד:</b><br>${appState.curQ.hint}`;
+        sayHe(`לא נורא ${appState.kidName}, בוא ננסה יחד. ` + appState.curQ.hint);
+      }
+    }
+          document.getElementById("btn-speak-q").onclick = () => { if (appState.curQ) sayHe(appState.curQ.sp); };
+
+    document.querySelectorAll(".w-btn").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll(".w-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+        appState.world = b.dataset.world;
+        nextQuestion();
+      };
+    });
+
+    // טיפול בחיה המלווה
+    setInterval(() => {
+      if (document.getElementById("screen-pets").style.display !== "none" || document.getElementById("screen-register").style.display !== "none") return;
+      appState.food = Math.max(10, appState.food - 4);
+      appState.happy = Math.max(10, appState.happy - 3);
+      document.getElementById("bar-food").style.width = appState.food + "%";
+      document.getElementById("bar-happy").style.width = appState.happy + "%";
+      const cry = document.getElementById("pet-cry");
+      if (appState.food < 40 || appState.happy < 40) {
+        cry.style.display = "block";
+        cry.textContent = appState.food < 40 ? "😢 הבטן מקרקרת! תן לי אוכל..." : "💧 אני צמא! תן לי מים וליטוף...";
+      } else { cry.style.display = "none"; }
+    }, 5000);
+
+    document.getElementById("do-feed").onclick = () => {
+      appState.food = Math.min(100, appState.food + 35); appState.score += 5;
+      document.getElementById("bar-food").style.width = appState.food + "%";
+      document.getElementById("hud-score").textContent = appState.score;
+      document.getElementById("pet-cry").style.display = "none";
+      sayHe(`יאמי! איזה טעים! תודה ${appState.kidName}!`);
+    };
+    document.getElementById("do-water").onclick = () => {
+      appState.happy = Math.min(100, appState.happy + 35); appState.score += 5; appState.jumpTime = 0.9;
+      document.getElementById("bar-happy").style.width = appState.happy + "%";
+      document.getElementById("hud-score").textContent = appState.score;
+      document.getElementById("pet-cry").style.display = "none";
+      sayHe("איזה מים מרעננים! אני שמח!");
+    };
+    document.getElementById("do-pet").onclick = () => {
+      appState.happy = Math.min(100, appState.happy + 25); appState.jumpTime = 1.0;
+      document.getElementById("bar-happy").style.width = appState.happy + "%";
+      sayHe(`איזה כיף! אני אוהב אותך ${appState.kidName}!`);
+    };
+
+    // מורה פרטי וירטואלי
+    const LESSONS = {
+      math: [
+        { t: "שיעור 1: חיבור עם תפוחים 🍎", v: "🍎🍎🍎 + 🍎🍎 = 5", d: "שמים 3 תפוחים ועוד 2 תפוחים, וסופרים את כולם יחד: 1, 2, 3, 4, 5!", s: "בוא נלמד לחבר שלוש ועוד שתיים! נספור יחד: אחת, שתיים, שלוש, ארבע, חמש!" },
+        { t: "שיעור 2: חברים של 10 ✋✋", v: "✋ (5) + ✋ (5) = 10", d: "לכל יד יש 5 אצבעות. 5 ועוד 5 שווה 10! גם 6 ועוד 4 שווה 10.", s: "בכל יד יש חמש אצבעות, ויחד חמש ועוד חמש שווה עשר!" }
+      ],
+      letters: [
+        { t: "שיעור 1: האות א' (אָלֶף) 🦁", v: "א — אַרְיֵה 🦁 | אֲבַטִּיחַ 🍉", d: "האות א' היא הראשונה באלף-בית! היא מתחילה מילים כמו אַרְיֵה וְאֲבַטִּיחַ.", s: "האות אלף מתחילה מילים כמו אריה ואבטיח!" },
+        { t: "שיעור 2: האות ב' (בֵּית) 🏠", v: "בּ — בַּיִת 🏠 | בָּנָנָה 🍌", d: "האות ב' עם נקודה באמצע נשמעת בּ, כמו בַּיִת וּבָנָנָה.", s: "האות בית עם נקודה באמצע נשמעת ב, כמו בית ובננה!" }
+      ],
+      reading: [
+        { t: "שיעור 1: מחברים הברות — שָׁ-לוֹם", v: "שָׁ + לוֹם = שָׁלוֹם 👋", d: "מחלקים את המילה לשניים: קודם שָׁ, אחר כך לוֹם — וביחד: שָׁלוֹם!", s: "נחלק את המילה לשניים: שא, לום. ביחד: שלום!" }
+      ],
+      shapes: [
+        { t: "שיעור 1: מְשֻׁלָּשׁ וְרִבּוּעַ 🔺🟦", v: "🔺 משולש (3) | 🟦 ריבוע (4)", d: "למשולש יש 3 צלעות ו-3 פינות. לריבוע יש 4 צלעות שוות!", s: "למשולש יש שלוש צלעות, ולריבוע יש ארבע צלעות שוות!" }
+      ]
+    };
+    let tCat = "math", tIdx = 0;
+    function showLesson() {
+      const it = LESSONS[tCat][tIdx % LESSONS[tCat].length];
+      document.getElementById("t-title").textContent = it.t;
+      document.getElementById("t-visual").textContent = it.v;
+      document.getElementById("t-desc").textContent = it.d;
+      sayHe(it.s);
+    }
+    document.getElementById("open-tutor").onclick = () => { document.getElementById("modal-tutor").style.display = "block"; showLesson(); };
+    document.getElementById("close-tutor").onclick = () => { document.getElementById("modal-tutor").style.display = "none"; window.speechSynthesis.cancel(); };
+    document.querySelectorAll(".cat-tab").forEach(b => {
+      b.onclick = () => {
+        document.querySelectorAll(".cat-tab").forEach(x => x.classList.remove("active"));
+        b.classList.add("active"); tCat = b.dataset.tcat; tIdx = 0; showLesson();
+      };
+    });
+    document.getElementById("t-replay").onclick = showLesson;
+    document.getElementById("t-next").onclick = () => { tIdx++; showLesson(); };
+
+    // עולם המשחקים (3 משחקים מלאים)
+    document.getElementById("open-games").onclick = () => { document.getElementById("modal-games").style.display = "block"; playBalloons(); };
+    document.getElementById("close-games").onclick = () => document.getElementById("modal-games").style.display = "none";
+    document.getElementById("open-guide").onclick = () => { document.getElementById("modal-guide").style.display = "block"; sayHe("ברוכים הבאים להדרכה!"); };
+    document.getElementById("close-guide").onclick = () => document.getElementById("modal-guide").style.display = "none";
+    document.getElementById("install-phone").onclick = () => alert("📲 להתקנה על מסך הבית בטלפון:\nלחצו בדפדפן למעלה על 3 הנקודות (⋮) ⬅️ ובחרו 'הוספה למסך הבית'!");
+
+    function playBalloons() {
+      const box = document.getElementById("games-stage");
+      const target = Math.floor(Math.random() * 9) + 1;
+      const cols = ["#ef4444", "#3b82f6", "#10b981", "#f59e0b", "#a855f7"];
+      let arr = [target];
+      while (arr.length < 5) { const r = Math.floor(Math.random() * 10) + 1; if (!arr.includes(r)) arr.push(r); }
+      arr.sort(() => Math.random() - 0.5);
+      box.innerHTML = `<div style="font-size:17px;font-weight:900;color:#fde047;margin-bottom:8px;">פוצצו את הבלון עם המספר: <span style="font-size:24px;">${target}</span></div>` +
+        arr.map((n, i) => `<button class="balloon" style="background:${cols[i]};" onclick="popBal(${n},${target})">${n}</button>`).join("");
+      sayHe("פוצצו את הבלון עם המספר " + target);
+    }
+    window.popBal = (n, t) => {
+      if (n === t) { appState.score += 10; document.getElementById("hud-score").textContent = appState.score; sayHe("בום! כל הכבוד!"); playBalloons(); }
+      else { sayHe("זה " + n + ", חפשו את " + t); }
+    };
+    document.getElementById("g-balloons").onclick = playBalloons;
+
+    document.getElementById("g-apples").onclick = () => {
+      const box = document.getElementById("games-stage");
+      const cnt = Math.floor(Math.random() * 7) + 2;
+      box.innerHTML = `<div style="font-size:17px;font-weight:900;color:#4ade80;">כמה תפוחים יש?</div><div style="font-size:30px;margin:10px 0;">${"🍎 ".repeat(cnt)}</div>` +
+        [cnt - 1, cnt, cnt + 1].sort(() => Math.random() - 0.5).map(o =>
+          `<button class="opt-btn" style="margin:4px;min-width:60px;" onclick="if(${o}===${cnt}){appState.score+=10;document.getElementById('hud-score').textContent=appState.score;sayHe('מעולה! ספרת נכון!');document.getElementById('g-apples').click();}else{sayHe('נספור שוב לאט!');}">${o}</button>`
+        ).join("");
+      sayHe("כמה תפוחים יש?");
+    };
+
+    document.getElementById("g-memory").onclick = () => {
+      const box = document.getElementById("games-stage");
+      const pairs = ["🐶", "🐱", "🍎", "⭐"];
+      const deck = [...pairs, ...pairs].sort(() => Math.random() - 0.5);
+      let open = [];
+      box.innerHTML = `<div style="font-size:16px;font-weight:900;color:#c4b5fd;">מצאו את הזוגות הזהים!</div><div class="mem-grid" id="mem-grid"></div>`;
+      const mg = document.getElementById("mem-grid");
+      deck.forEach((sym, i) => {
+        const b = document.createElement("button");
+        b.className = "mem-card"; b.textContent = "❓";
+        b.onclick = () => {
+          if (b.dataset.done || open.length === 2 || open.includes(b)) return;
+          b.textContent = sym; open.push(b);
+          if (open.length === 2) {
+            if (open[0].textContent === open[1].textContent) {
+              open[0].dataset.done = open[1].dataset.done = "1";
+              open[0].style.background = open[1].style.background = "#16a34a";
+              appState.score += 10; document.getElementById("hud-score").textContent = appState.score;
+              sayHe("יופי! מצאת זוג!"); open = [];
+            } else {
+              setTimeout(() => { open[0].textContent = open[1].textContent = "❓"; open = []; }, 700);
+            }
+          }
+        };
+        mg.appendChild(b);
+      });
+      sayHe("משחק הזיכרון! מצאו את הזוגות הזהים.");
+    };
+  </script>
+
+    <script>
+    (function load3D() {
       const s = document.createElement("script");
       s.src = atob("aHR0cHM6Ly9jZG5qcy5jbG91ZGZsYXJlLmNvbS9hamF4L2xpYnMvdGhyZWUuanMvcjEyOC90aHJlZS5taW4uanM=");
-      s.onload = () => initKingdom3D();
+      s.onload = () => start3DScene();
       document.head.appendChild(s);
     })();
 
-    function initKingdom3D() {
-      const st = {
-        coins: 250, gems: 50, eggs: 1, lvl: 1, exp: 45,
-        hunger: 75, energy: 85, qCoins: 0, qTargets: 0, pos: { x: 0, z: 20 }
-      };
-
-      function toast(msg) {
-        const el = document.getElementById("toast-rpg");
-        el.textContent = msg; el.style.opacity = "1";
-        clearTimeout(el._t); el._t = setTimeout(() => el.style.opacity = "0", 2400);
-      }
-
-      function syncHUD() {
-        document.getElementById("ui-coins").textContent = st.coins;
-        document.getElementById("ui-gems").textContent = st.gems;
-        document.getElementById("ui-eggs").textContent = st.eggs;
-        document.getElementById("ui-lvl").textContent = "Lv." + st.lvl;
-        document.getElementById("bar-hunger").style.width = Math.min(100, st.hunger) + "%";
-        document.getElementById("bar-energy").style.width = Math.min(100, st.energy) + "%";
-        document.getElementById("qt-cnt").textContent = Math.min(3, st.qTargets);
-        document.getElementById("qc-cnt").textContent = Math.min(5, st.qCoins);
-        if (st.qTargets >= 3) document.getElementById("q-targets").innerHTML = "✅ פגע במטרות (3/3)";
-        if (st.qCoins >= 5) document.getElementById("q-coins").innerHTML = "✅ אסוף מטבעות (5/5)";
-        const need = st.lvl * 100;
-        document.getElementById("bar-exp").style.width = Math.min(100, (st.exp / need) * 100) + "%";
-        document.getElementById("txt-exp").textContent = `EXP ${st.exp} / ${need}`;
-      }
-
-      function addExp(pts) {
-        st.exp += pts;
-        const need = st.lvl * 100;
-        if (st.exp >= need) {
-          st.exp -= need; st.lvl += 1; st.gems += 15;
-          const sc = 1 + (st.lvl - 1) * 0.2;
-          dragon.scale.set(sc, sc, sc);
-          toast(`🎉 הדרקון עלה לרמה ${st.lvl} וגדל פיזית!`);
-        }
-        syncHUD();
-      }
-
-      const canvas = document.getElementById("game-canvas");
+    function start3DScene() {
+      const canvas = document.getElementById("scene-canvas");
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
 
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x7c9ec9);
-      scene.fog = new THREE.FogExp2(0x94a3b8, 0.0075);
+      scene.background = new THREE.Color(0x38bdf8);
+      scene.fog = new THREE.Fog(0xbae6fd, 35, 130);
 
-      const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 300);
+      const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(0, 5.5, 11);
 
-      scene.add(new THREE.HemisphereLight(0xfef3c7, 0x1e293b, 0.9));
-      const sun = new THREE.DirectionalLight(0xffedd5, 1.25);
-      sun.position.set(40, 65, 35); sun.castShadow = true;
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x15803d, 0.95));
+      const sun = new THREE.DirectionalLight(0xfffbeb, 1.1);
+      sun.position.set(20, 40, 20); sun.castShadow = true;
       scene.add(sun);
 
-      const ground = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ color: 0x2d5a27, roughness: 0.9 }));
-      ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true;
-      scene.add(ground);
+      const island = new THREE.Mesh(
+        new THREE.CylinderGeometry(36, 32, 3, 48),
+        new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.75 })
+      );
+      island.position.y = -1.5; island.receiveShadow = true;
+      scene.add(island);
 
-      const road = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 130), new THREE.MeshStandardMaterial({ color: 0x78716c }));
-      road.rotation.x = -Math.PI / 2; road.position.set(0, 0.03, -25);
-      scene.add(road);
-
-      // טירה ומפלים
-      const castleGroup = new THREE.Group();
-      const cliff = new THREE.Mesh(new THREE.CylinderGeometry(22, 30, 16, 10), new THREE.MeshStandardMaterial({ color: 0x475569 }));
-      cliff.position.y = 8;
-      const keep = new THREE.Mesh(new THREE.BoxGeometry(16, 14, 14), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-      keep.position.y = 22;
-      castleGroup.add(cliff, keep);
-      [-8, 8].forEach(wx => {
-        const wf = new THREE.Mesh(new THREE.BoxGeometry(3.2, 16, 0.8), new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.4 }));
-        wf.position.set(wx, 8, 21); castleGroup.add(wf);
-      });
-      castleGroup.position.set(0, 0, -78);
-      scene.add(castleGroup);
-
-      // בתים ועצים
-      function addHouse(x, z) {
-        const g = new THREE.Group();
-        const b = new THREE.Mesh(new THREE.BoxGeometry(8, 5, 7), new THREE.MeshStandardMaterial({ color: 0xd6d3d1 }));
-        b.position.y = 2.5;
-        const r = new THREE.Mesh(new THREE.ConeGeometry(6.5, 4, 4), new THREE.MeshStandardMaterial({ color: 0x7c2d12 }));
-        r.position.y = 6.8; r.rotation.y = Math.PI / 4;
-        g.add(b, r); g.position.set(x, 0, z); scene.add(g);
-      }
-      addHouse(-13, 14); addHouse(13, 14);
-
-      for (let i = 0; i < 36; i++) {
-        const tx = (Math.random() - 0.5) * 130, tz = 20 - Math.random() * 85;
-        if (Math.abs(tx) < 10) continue;
-        const tg = new THREE.Group();
-        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.6, 3.5), new THREE.MeshStandardMaterial({ color: 0x451a03 }));
-        tr.position.y = 1.75;
-        const lf = new THREE.Mesh(new THREE.ConeGeometry(2.8, 6.5, 7), new THREE.MeshStandardMaterial({ color: 0x14532d }));
-        lf.position.y = 5.5;
-        tg.add(tr, lf); tg.position.set(tx, 0, tz); scene.add(tg);
+      const stepColors = [0xfacc15, 0xf472b6, 0x38bdf8, 0xa78bfa, 0xfb923c];
+      for (let i = 0; i < 14; i++) {
+        const pad = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.4, 1.5, 0.25, 24),
+          new THREE.MeshStandardMaterial({ color: stepColors[i % stepColors.length], roughness: 0.4 })
+        );
+        pad.position.set(Math.sin(i * 0.55) * 4.5, 0.12, 4 - i * 3.2);
+        pad.receiveShadow = true;
+        scene.add(pad);
       }
 
-      // מטרות אימון פיזיות (בובות מטרה מעץ עם עיגול אדום-לבן)
-      const trainingTargets = [];
-      function spawnTarget(x, z) {
-        const g = new THREE.Group();
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 2.8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-        post.position.y = 1.4;
-        const board = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.25, 16), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-        board.rotation.x = Math.PI / 2; board.position.y = 2.1;
-        const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.28, 16), new THREE.MeshStandardMaterial({ color: 0xffffff }));
-        inner.rotation.x = Math.PI / 2; inner.position.y = 2.1;
-        g.add(post, board, inner);
-        g.position.set(x, 0, z);
-        scene.add(g);
-        trainingTargets.push({ mesh: g, hitTilt: 0 });
+      for (let i = 0; i < 24; i++) {
+        const ang = (i / 24) * Math.PI * 2, dist = 16 + (i % 3) * 5;
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 2.8, 16), new THREE.MeshStandardMaterial({ color: 0x92400e }));
+        trunk.position.y = 1.4;
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(2.1, 20, 20), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.6 }));
+        crown.position.y = 3.6;
+        tree.add(trunk, crown); tree.position.set(Math.cos(ang) * dist, 0, Math.sin(ang) * dist);
+        scene.add(tree);
       }
-      spawnTarget(-6.5, 6);
-      spawnTarget(6.5, 6);
-      spawnTarget(-7.5, -6);
-      spawnTarget(7.5, -6);
 
-      // דמות הלוחמת
-      const player = new THREE.Group();
-      const armor = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.25, 0.55), new THREE.MeshStandardMaterial({ color: 0x18181b }));
-      armor.position.y = 1.3;
-      const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), new THREE.MeshStandardMaterial({ color: 0xfde68a }));
-      pHead.position.y = 2.25;
-      const sword = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.8, 0.06), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
-      sword.position.set(0, 1.45, -0.35); sword.rotation.z = 0.55;
-      player.add(armor, pHead, sword);
-      scene.add(player);
+      const kid = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 1.4, 24), new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.4 }));
+      body.position.y = 0.85;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 24), new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.4 }));
+      head.position.y = 2.05;
+      const hat = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.9, 24), new THREE.MeshStandardMaterial({ color: 0xfacc15 }));
+      hat.position.y = 2.75;
+      kid.add(body, head, hat); kid.position.set(-1.2, 0, 3);
+      scene.add(kid);
 
-      // הדרקון הראשי + גורי דרקון שבוקעים מביצים!
-      const dragon = new THREE.Group();
-      const dBody = new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 16), new THREE.MeshStandardMaterial({ color: 0x18181b }));
-      dBody.scale.set(0.85, 0.85, 1.5);
-      const dHead = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.5, 0.95), new THREE.MeshStandardMaterial({ color: 0x991b1b }));
-      dHead.position.set(0, 0.45, 1.15);
-      const wMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, emissive: 0x7f1d1d, emissiveIntensity: 0.35 });
-      const wL = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 1.1), wMat); wL.position.set(-1.3, 0.25, 0.1);
-      const wR = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 1.1), wMat); wR.position.set(1.3, 0.25, 0.1);
-      dragon.add(dBody, dHead, wL, wR);
-      scene.add(dragon);
+      const petGroup = new THREE.Group();
+      petGroup.position.set(1.4, 0, 3.2);
+      scene.add(petGroup);
 
-      const babyDragons = [];
-            const meats = [];
-      const projectiles = [];
-      const particles = [];
-      const hatchingEggs = [];
-      let dragonSpinTimer = 0;
+      window.setPetModel3D = function(type) {
+        while (petGroup.children.length) petGroup.remove(petGroup.children[0]);
+        const colors = { dog: 0xd97706, cat: 0xf97316, bunny: 0xf8fafc };
+        const mat = new THREE.MeshStandardMaterial({ color: colors[type] || 0xd97706, roughness: 0.45 });
 
-      function spawnParticles(pos, color, count) {
-        for (let i = 0; i < count; i++) {
-          const p = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), new THREE.MeshBasicMaterial({ color }));
-          p.position.copy(pos);
-          scene.add(p);
-          particles.push({
-            mesh: p,
-            vel: new THREE.Vector3((Math.random() - 0.5) * 6, 3 + Math.random() * 4, (Math.random() - 0.5) * 6),
-            life: 0.9
-          });
+        const pBody = new THREE.Mesh(new THREE.SphereGeometry(0.62, 24, 24), mat);
+        pBody.scale.set(0.9, 0.85, 1.25); pBody.position.y = 0.65;
+
+        const pHead = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 24), mat);
+        pHead.position.set(0, 1.25, 0.45);
+
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+        const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 12), eyeMat);
+        eyeL.position.set(-0.2, 1.32, 0.9);
+        const eyeR = eyeL.clone(); eyeR.position.x = 0.2;
+
+        const nose = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), new THREE.MeshBasicMaterial({ color: 0xec4899 }));
+        nose.position.set(0, 1.18, 0.96);
+
+        petGroup.add(pBody, pHead, eyeL, eyeR, nose);
+
+        if (type === "bunny") {
+          const earGeo = new THREE.CylinderGeometry(0.11, 0.14, 0.85, 16);
+          const eL = new THREE.Mesh(earGeo, mat); eL.position.set(-0.22, 1.95, 0.35);
+          const eR = new THREE.Mesh(earGeo, mat); eR.position.set(0.22, 1.95, 0.35);
+          petGroup.add(eL, eR);
+        } else {
+          const earGeo = new THREE.ConeGeometry(0.18, 0.42, 16);
+          const eL = new THREE.Mesh(earGeo, mat); eL.position.set(-0.28, 1.72, 0.4);
+          const eR = new THREE.Mesh(earGeo, mat); eR.position.set(0.28, 1.72, 0.4);
+          petGroup.add(eL, eR);
         }
-      }
-
-      function throwMeatForDragon() {
-        if (st.coins < 15) return toast("❌ אין מספיק מטבעות!");
-        st.coins -= 15; syncHUD();
-        const meat = new THREE.Group();
-        const steak = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.28, 12), new THREE.MeshStandardMaterial({ color: 0x991b1b }));
-        const bone = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.3, 8), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
-        bone.rotation.z = Math.PI / 2;
-        meat.add(steak, bone);
-        meat.position.set(st.pos.x + (Math.random() - 0.5) * 3, 4.5, st.pos.z - 2.5);
-        scene.add(meat);
-        meats.push({ mesh: meat, vy: 0, eatProgress: 0 });
-      }
-
-      function shootElement(isIce) {
-        const proj = new THREE.Mesh(
-          new THREE.SphereGeometry(0.45, 12, 12),
-          new THREE.MeshBasicMaterial({ color: isIce ? 0x38bdf8 : 0xf97316 })
-        );
-        proj.position.copy(dragon.position);
-        const dir = new THREE.Vector3(Math.sin(player.rotation.y), -0.15, Math.cos(player.rotation.y)).normalize();
-        scene.add(proj);
-        projectiles.push({ mesh: proj, vel: dir.multiplyScalar(28), isIce, life: 1.5 });
-      }
-
-      function placeEggToHatch() {
-        if (st.eggs < 1) return toast("🥚 מצאו ביצה ביער הציד קודם!");
-        st.eggs -= 1; syncHUD();
-        const eggMesh = new THREE.Mesh(
-          new THREE.SphereGeometry(0.85, 16, 16),
-          new THREE.MeshStandardMaterial({ color: 0xec4899, emissive: 0xbe185d, emissiveIntensity: 0.4 })
-        );
-        eggMesh.scale.set(0.85, 1.3, 0.85);
-        eggMesh.position.set(st.pos.x - 2, 1.0, st.pos.z - 1.5);
-        scene.add(eggMesh);
-        hatchingEggs.push({ mesh: eggMesh, timer: 2.2 });
-      }
-
-      const items = [];
-      function spawnItem(type, x, z) {
-        const mesh = type === "coin"
-          ? new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.18, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7 }))
-          : new THREE.Mesh(new THREE.SphereGeometry(0.75, 16, 16), new THREE.MeshStandardMaterial({ color: 0xec4899, emissive: 0xbe185d, emissiveIntensity: 0.6 }));
-        if (type === "coin") mesh.rotation.x = Math.PI / 2; else mesh.scale.set(0.85, 1.3, 0.85);
-        mesh.position.set(x, 1.0, z); scene.add(mesh);
-        items.push({ type, mesh, x, z, active: true });
-      }
-      for (let i = 0; i < 16; i++) spawnItem("coin", (Math.random() - 0.5) * 55, 4 - Math.random() * 55);
-      for (let i = 0; i < 5; i++) spawnItem("egg", (Math.random() - 0.5) * 48, -12 - Math.random() * 45);
-            const keys = {};
-      let joy = { x: 0, z: 0 };
-      window.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);
-      window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
-
-      const jPad = document.getElementById("joy-pad");
-      const jStick = document.getElementById("joy-stick");
-      jPad.addEventListener("touchmove", e => {
-        e.preventDefault();
-        const r = jPad.getBoundingClientRect(), t = e.touches[0];
-        const dx = t.clientX - (r.left + 52), dy = t.clientY - (r.top + 52);
-        const d = Math.min(34, Math.hypot(dx, dy)), a = Math.atan2(dy, dx);
-        jStick.style.transform = `translate(${Math.cos(a)*d}px, ${Math.sin(a)*d}px)`;
-        joy.x = (Math.cos(a) * d) / 34; joy.z = (Math.sin(a) * d) / 34;
-      }, { passive: false });
-      jPad.addEventListener("touchend", () => { jStick.style.transform = "translate(0,0)"; joy = { x: 0, z: 0 }; });
-
-      document.getElementById("sk-fire").onclick = () => shootElement(false);
-      document.getElementById("sk-ice").onclick = () => shootElement(true);
-      document.getElementById("sk-dragon").onclick = () => { dragonSpinTimer = 1.0; st.energy = Math.min(100, st.energy + 15); addExp(20); };
-      document.getElementById("sk-meat").onclick = throwMeatForDragon;
-      document.getElementById("btn-feed-dragon").onclick = throwMeatForDragon;
-      document.getElementById("btn-hatch").onclick = placeEggToHatch;
-      document.getElementById("btn-go-forest").onclick = () => { st.pos.x = -14; st.pos.z = -18; };
-      document.getElementById("btn-go-arena").onclick = () => { st.pos.x = 0; st.pos.z = 11; };
-      document.getElementById("btn-home").onclick = () => { st.pos.x = 0; st.pos.z = 20; };
-      document.getElementById("btn-install").onclick = () => alert("📲 להתקנה לנייד:\nלחצו בדפדפן למעלה על 3 הנקודות (⋮) ⬅️ ובחרו 'הוספה למסך הבית'!");
-
-      const mm = document.getElementById("mm-canvas").getContext("2d");
-      function drawMM() {
-        mm.clearRect(0, 0, 118, 118);
-        mm.fillStyle = "#1e293b"; mm.fillRect(0, 0, 118, 118);
-        mm.fillStyle = "#78716c"; mm.fillRect(55, 0, 8, 118);
-        items.forEach(it => {
-          if (!it.active) return;
-          mm.fillStyle = it.type === "coin" ? "#facc15" : "#f472b6";
-          mm.beginPath(); mm.arc(59 + it.x * 0.85, 59 + it.z * 0.85, 2.5, 0, Math.PI * 2); mm.fill();
-        });
-        mm.fillStyle = "#ffffff"; mm.beginPath(); mm.arc(59 + st.pos.x * 0.85, 59 + st.pos.z * 0.85, 4, 0, Math.PI * 2); mm.fill();
-      }
+      };
+      window.setPetModel3D("dog");
 
       const clock = new THREE.Clock();
-      function loop() {
-        requestAnimationFrame(loop);
+      function animate() {
+        requestAnimationFrame(animate);
         const dt = clock.getDelta(), t = clock.elapsedTime;
 
-        let mx = joy.x, mz = joy.z;
-        if (keys["arrowleft"] || keys["a"]) mx -= 1;
-        if (keys["arrowright"] || keys["d"]) mx += 1;
-        if (keys["arrowup"] || keys["w"]) mz -= 1;
-        if (keys["arrowdown"] || keys["s"]) mz += 1;
-
-        if (mx !== 0 || mz !== 0) {
-          const l = Math.hypot(mx, mz);
-          st.pos.x = Math.max(-65, Math.min(65, st.pos.x + (mx / l) * 0.28));
-          st.pos.z = Math.max(-54, Math.min(35, st.pos.z + (mz / l) * 0.28));
-          player.rotation.y = Math.atan2(mx, mz);
-        }
-        player.position.set(st.pos.x, 0, st.pos.z);
-
-        if (meats.length > 0) {
-          const targetMeat = meats[0];
-          if (targetMeat.mesh.position.y > 0.35) {
-            targetMeat.vy -= 18 * dt;
-            targetMeat.mesh.position.y = Math.max(0.35, targetMeat.mesh.position.y + targetMeat.vy * dt);
-          }
-          const eatPos = new THREE.Vector3(targetMeat.mesh.position.x, 1.35, targetMeat.mesh.position.z);
-          dragon.position.lerp(eatPos, 0.14);
-          dragon.lookAt(targetMeat.mesh.position);
-          if (dragon.position.distanceTo(eatPos) < 0.7) {
-            targetMeat.eatProgress += dt;
-            dragon.position.y = 1.2 + Math.sin(t * 25) * 0.2;
-            if (targetMeat.eatProgress > 1.1) {
-              spawnParticles(targetMeat.mesh.position, 0xef4444, 12);
-              scene.remove(targetMeat.mesh);
-              meats.shift();
-              st.hunger = Math.min(100, st.hunger + 25);
-              addExp(30);
-            }
-          }
+        kid.position.y = Math.abs(Math.sin(t * 2.5)) * 0.08;
+        if (appState.jumpTime > 0) {
+          appState.jumpTime = Math.max(0, appState.jumpTime - dt);
+          kid.position.y = Math.abs(Math.sin(t * 14)) * 1.4;
+          petGroup.position.y = Math.abs(Math.sin(t * 14 + 0.5)) * 1.5;
+          petGroup.rotation.y += 0.18;
         } else {
-          const hoverPos = new THREE.Vector3(st.pos.x + 2.2, 4.2 + Math.sin(t * 3.5) * 0.4, st.pos.z - 1.2);
-          dragon.position.lerp(hoverPos, 0.12);
-          dragon.rotation.y = player.rotation.y + (dragonSpinTimer > 0 ? dragonSpinTimer * Math.PI * 4 : 0);
-          if (dragonSpinTimer > 0) dragonSpinTimer = Math.max(0, dragonSpinTimer - dt);
+          petGroup.position.y = Math.abs(Math.sin(t * 3.2)) * 0.12;
+          petGroup.rotation.y = Math.sin(t * 1.5) * 0.25;
         }
 
-        wL.rotation.z = Math.sin(t * 10) * 0.55;
-        wR.rotation.z = -Math.sin(t * 10) * 0.55;
-
-        for (let i = projectiles.length - 1; i >= 0; i--) {
-          const pr = projectiles[i];
-          pr.life -= dt;
-          pr.mesh.position.addScaledVector(pr.vel, dt);
-
-          trainingTargets.forEach(tg => {
-            if (pr.mesh.position.distanceTo(new THREE.Vector3(tg.mesh.position.x, 2.0, tg.mesh.position.z)) < 1.6) {
-              tg.hitTilt = 1.2;
-              pr.life = 0;
-              st.qTargets += 1;
-              spawnParticles(tg.mesh.position, pr.isIce ? 0x38bdf8 : 0xfacc15, 16);
-              addExp(25);
-            }
-          });
-
-          if (pr.life <= 0) { scene.remove(pr.mesh); projectiles.splice(i, 1); }
-        }
-
-        trainingTargets.forEach(tg => {
-          if (tg.hitTilt > 0) {
-            tg.hitTilt = Math.max(0, tg.hitTilt - dt * 2.2);
-            tg.mesh.rotation.x = -Math.sin(tg.hitTilt * Math.PI) * 0.9;
-          }
-        });
-
-        for (let i = hatchingEggs.length - 1; i >= 0; i--) {
-          const eg = hatchingEggs[i];
-          eg.timer -= dt;
-          eg.mesh.rotation.z = Math.sin(t * 28) * 0.25;
-          if (eg.timer <= 0) {
-            spawnParticles(eg.mesh.position, 0xf472b6, 18);
-            const baby = dragon.clone();
-            baby.scale.set(0.45, 0.45, 0.45);
-            baby.position.copy(eg.mesh.position);
-            scene.add(baby);
-            babyDragons.push(baby);
-            scene.remove(eg.mesh);
-            hatchingEggs.splice(i, 1);
-            addExp(50);
-            toast("🐣 בקע גור דרקון חדש שעף איתך!");
-          }
-        }
-
-        babyDragons.forEach((b, idx) => {
-          const ang = t * 2 + idx * 2.1;
-          b.position.lerp(new THREE.Vector3(st.pos.x + Math.cos(ang) * 2.8, 2.2 + Math.sin(t * 5 + idx) * 0.3, st.pos.z + Math.sin(ang) * 2.8), 0.1);
-          b.rotation.y = -ang;
-        });
-
-        for (let i = particles.length - 1; i >= 0; i--) {
-          const pt = particles[i];
-          pt.life -= dt;
-          pt.mesh.position.addScaledVector(pt.vel, dt);
-          pt.vel.y -= 12 * dt;
-          if (pt.life <= 0) { scene.remove(pt.mesh); particles.splice(i, 1); }
-        }
-
-        items.forEach(it => {
-          if (!it.active) return;
-          it.mesh.rotation.y += 0.04;
-          if (Math.hypot(st.pos.x - it.x, st.pos.z - it.z) < 2.3) {
-            it.active = false; it.mesh.visible = false;
-            spawnParticles(it.mesh.position, it.type === "coin" ? 0xfacc15 : 0xf472b6, 10);
-            if (it.type === "coin") { st.coins += 20; st.qCoins += 1; }
-            else { st.eggs += 1; addExp(35); }
-            syncHUD();
-          }
-        });
-
-        camera.position.lerp(new THREE.Vector3(st.pos.x, 6.2, st.pos.z + 11.5), 0.14);
-        camera.lookAt(st.pos.x, 2.2, st.pos.z - 6);
-        drawMM();
+        camera.lookAt(0, 1.5, 2);
         renderer.render(scene, camera);
       }
 
@@ -543,7 +656,7 @@
         camera.updateProjectionMatrix();
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
-      syncHUD(); loop();
+      animate();
     }
   </script>
 </body>
