@@ -2582,6 +2582,240 @@
   }, 450);
 })();
 </script>
+  <!-- === GRADE 1 GRADUAL QUESTIONS + EASY METHOD EXPLANATIONS (PART 1) === -->
+<script>
+(function initGrade1EasyMethodEngine() {
+  const G1_HEBREW = [
+    {
+      q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 👨 אַבָּא?",
+      opts: ["א", "ב", "ג", "ד"],
+      ans: "א",
+      sp: "באיזו אות מתחילה המילה אבא?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> הָאוֹת שֶׁבָּחַרְתָּ לֹא עוֹשָׂה אֶת הַצְּלִיל <b>אַ</b>.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>אַ</b> - בָּא. הַצְּלִיל הָרִאשׁוֹן הוּא <b>אַ</b> — זוֹ הָאוֹת <b>א' (אָלֶף)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: א, בא. הצליל הראשון הוא א, וזו האות אלף! לחץ על אלף."
+    },
+    {
+      q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 👩 אִמָּא?",
+      opts: ["א", "מ", "ש", "ל"],
+      ans: "א",
+      sp: "באיזו אות מתחילה המילה אמא?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> נַקְשִׁיב לַהַתְחָלָה שֶׁל הַמִּלָּה <b>אִמָּא</b>.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>אִ</b> - מָּא. הַצְּלִיל הָרִאשׁוֹן הוּא <b>אִ</b> — זוֹ הָאוֹת <b>א' (אָלֶף)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: אי, מא. הצליל הראשון הוא אי, וזו האות אלף! לחץ על אלף."
+    },
+    {
+      q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🏠 בַּיִת?",
+      opts: ["ב", "ד", "כ", "ת"],
+      ans: "ב",
+      sp: "באיזו אות מתחילה המילה בית?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> הַמִּלָּה <b>בַּיִת</b> לֹא מַתְחִילָה בַּצְּלִיל הַזֶּה.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>בַּ</b> - יִת (כְּמוֹ בָּנָנָה 🍌). הַצְּלִיל הָרִאשׁוֹן הוּא <b>בַּ</b> — זוֹ הָאוֹת <b>ב' (בֵּית)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: ב, ית, כמו בננה. הצליל הראשון הוא ב, וזו האות בית! לחץ על בית."
+    },
+    {
+      q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🐶 כֶּלֶב?",
+      opts: ["כ", "ג", "ל", "ב"],
+      ans: "כ",
+      sp: "באיזו אות מתחילה המילה כלב?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> בּוֹא נַקְשִׁיב שׁוּב לַצְּלִיל הָרִאשׁוֹן שֶׁל <b>כֶּלֶב</b>.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>כֶּ</b> - לֶב (כְּמוֹ כַּדּוּר ⚽). זוֹ הָאוֹת <b>כ' (כַּף)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: כה, לב, כמו כדור. זו האות כף! לחץ על כף."
+    },
+    {
+      q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה ☀️ שֶׁמֶשׁ?",
+      opts: ["ש", "ס", "מ", "א"],
+      ans: "ש",
+      sp: "באיזו אות מתחילה המילה שמש?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> הָאוֹת שֶׁבָּחַרְתָּ לֹא עוֹשָׂה אֶת הַצְּלִיל <b>שֶׁ</b>.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>שֶׁ</b> - מֶשׁ (כְּמוֹ שָׁלוֹם 👋). זוֹ הָאוֹת <b>ש' (שִׁין)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: שה, מש, כמו שלום. זו האות שין! לחץ על שין."
+    },
+    {
+      q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🍎 תַּפּוּחַ?",
+      opts: ["ת", "ט", "פ", "א"],
+      ans: "ת",
+      sp: "באיזו אות מתחילה המילה תפוח?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> הַמִּלָּה <b>תַּפּוּחַ</b> מַתְחִילָה בָּאוֹת הָאַחֲרוֹנָה שֶׁל הָאָלֶף-בֵּית!</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>תַּ</b> - פּוּחַ (כְּמוֹ תּוּת 🍓). זוֹ הָאוֹת <b>ת' (תָּו)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: ת, פוח, כמו תות. זו האות תו! לחץ על תו."
+    }
+  ];
+
+  const G1_LOGIC = [
+    {
+      q: "כַּמָּה צְלָעוֹת יֵשׁ לַמְּשֻׁלָּשׁ 🔺 ?",
+      opts: ["2", "3", "4", "5"],
+      ans: "3",
+      sp: "כמה צלעות יש למשולש?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> סָפַרְנוּ קְצָת יוֹתֵר מִדַּי אוֹ פָּחוֹת מִדַּי קַוִּים.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> תַּחְשֹׁב עַל <b>מְשֻׁלַּשׁ פִּיצָה 🍕</b>! קַו לְמַטָּה וּשְׁנֵי קַוִּים בַּצְּדָדִים — יַחַד <b>3 צְלָעוֹת</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! תחשוב על משולש פיצה: קו למטה ושני קווים בצדדים, ביחד שלוש צלעות! לחץ על שלוש."
+    },
+    {
+      q: "כַּמָּה צְלָעוֹת יֵשׁ לָרִבּוּעַ 🟦 ?",
+      opts: ["2", "3", "4", "6"],
+      ans: "4",
+      sp: "כמה צלעות יש לריבוע?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> לָרִבּוּעַ יֵשׁ יוֹתֵר מִ-3 צְלָעוֹת.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נִסְפֹּר אֶת הַדְּפָנוֹת שֶׁל הָרִבּוּעַ 🟦: לְמַעְלָה, לְמַטָּה, יָמִין וּשְׂמֹאל — יַחַד <b>4 צְלָעוֹת</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נספור את הקווים של הריבוע: למעלה, למטה, ימין ושמאל — ביחד ארבע צלעות! לחץ על ארבע."
+    },
+    {
+      q: "כַּמָּה פִּנּוֹת יֵשׁ לָעִגּוּל ⚽ ?",
+      opts: ["0", "1", "2", "4"],
+      ans: "0",
+      sp: "כמה פינות יש לעיגול?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> פִּנָּה הִיא שְׁפִּיץ חַד, וְלָעִגּוּל אֵין שׁוּם שְׁפִּיץ!</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> הָעִגּוּל מִתְגַּלְגֵּל כְּמוֹ כַּדּוּר ⚽ כִּי הוּא חָלָק לְגַמְרֵי — יֵשׁ לוֹ <b>0 פִּנּוֹת</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! לעיגול אין שום שפיץ כי הוא חלק כמו כדור — יש לו אפס פינות! לחץ על אפס."
+    }
+  ];
+
+  window._buildG1MathItem = function(stage) {
+    if (stage <= 5) {
+      const mode = Math.floor(Math.random() * 3);
+      if (mode === 0) {
+        const count = Math.floor(Math.random() * 4) + 2;
+        const ans = String(count);
+        const opts = Array.from(new Set([ans, "1", "2", "3", "4", "5"])).slice(0, 4);
+        if (!opts.includes(ans)) opts[0] = ans;
+        return {
+          q: `כַּמָּה תַּפּוּחִים יֵשׁ כָּאן? <span style="font-size:28px;">${"🍎 ".repeat(count)}</span>`,
+          opts: opts.sort(() => Math.random() - 0.5),
+          ans,
+          sp: "בוא נספור ביחד! כמה תפוחים יש כאן?",
+          explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> כְּנִרְאֶה דִּלַּגְנוּ עַל תַּפּוּחַ אֶחָד אוֹ סָפַרְנוּ פַּעֲמַיִם.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַצְבִּיעַ בָּאֶצְבַּע עַל כָּל תַּפּוּחַ וְנִסְפֹּר בְּקוֹל: <b>1, 2... יַחַד יֵשׁ ${count} תַּפּוּחִים</b>!</div>`,
+          explainSpeech: `בוא נבין יחד! נצביע באצבע על כל תפוח ונספור לאט: אחת, שתיים... ביחד יש ${count} תפוחים! לחץ על ${count}.`
+        };
+      } else if (mode === 1) {
+        const a = Math.floor(Math.random() * 3) + 1;
+        const b = Math.floor(Math.random() * 2) + 1;
+        const sum = a + b;
+        const ans = String(sum);
+        const opts = Array.from(new Set([ans, String(sum + 1), String(Math.max(1, sum - 1)), "5"])).slice(0, 4);
+        while (opts.length < 4) opts.push(String(opts.length + 1));
+        return {
+          q: `כַּמָּה זֶה <span class="math-ltr">${a} + ${b}</span> ?`,
+          opts: opts.sort(() => Math.random() - 0.5),
+          ans,
+          sp: `כמה זה ${a} ועוד ${b}?`,
+          explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> הַסִּימָן <b>+ (וְעוֹד)</b> אוֹמֵר שֶׁמְּחַבְּרִים אֶת שְׁתֵּי הַקְּבוּצוֹת יַחַד!</div><div style="margin-top:6px;">🪄 <b>שִׁיטַת הָאֶצְבָּעוֹת ✋:</b> נָרִים בְּיָד אַחַת <b>${a}</b> אֶצְבָּעוֹת (${"🍎".repeat(a)}) וּבַיָּד הַשְּׁנִיָּה <b>${b}</b> אֶצְבָּעוֹת (${"🍎".repeat(b)}). נִסְפֹּר אֶת כֻּלָּן יַחַד — וְנַגִּיעַ לְ-<b>${sum}</b>!</div>`,
+          explainSpeech: `בוא נבין יחד! הסימן ועוד אומר שמחברים. נרים ביד אחת ${a} אצבעות וביד השנייה ${b} אצבעות. נספור את כולן יחד ונגיע ל-${sum}! לחץ על ${sum}.`
+        };
+      } else {
+        const a = Math.floor(Math.random() * 3) + 3;
+        const b = Math.floor(Math.random() * 2) + 1;
+        const diff = a - b;
+        const ans = String(diff);
+        const opts = Array.from(new Set([ans, String(diff + 1), String(Math.max(0, diff - 1)), "4"])).slice(0, 4);
+        while (opts.length < 4) opts.push(String(opts.length));
+        return {
+          q: `כַּמָּה זֶה <span class="math-ltr">${a} - ${b}</span> ?`,
+          opts: opts.sort(() => Math.random() - 0.5),
+          ans,
+          sp: `כמה זה ${a} פחות ${b}?`,
+          explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> הַסִּימָן <b>- (פָּחוֹת)</b> אוֹמֵר שֶׁמּוֹרִידִים וּמַקְטִינִים אֶת הַמִּסְפָּר!</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נָרִים <b>${a}</b> אֶצְבָּעוֹת, וּנְקַפֵּל פְּנִימָה <b>${b}</b> אֶצְבָּעוֹת. נִשְׁאֲרוּ פְּתוּחוֹת <b>${diff}</b> אֶצְבָּעוֹת!</div>`,
+          explainSpeech: `בוא נבין יחד! הסימן פחות אומר שמורידים. נרים ${a} אצבעות, ונקפל פנימה ${b} אצבעות. נשארו פתוחות ${diff} אצבעות! לחץ על ${diff}.`
+        };
+      }
+    }
+
+    const a = Math.floor(Math.random() * 5) + 2;
+    const b = Math.floor(Math.random() * 4) + 1;
+    const sum = a + b;
+    const big = Math.max(a, b), small = Math.min(a, b);
+    const ans = String(sum);
+    const opts = new Set([ans]);
+    while (opts.size < 4) opts.add(String(Math.max(1, sum + Math.floor(Math.random() * 5) - 2)));
+    return {
+      q: `כַּמָּה זֶה <span class="math-ltr">${a} + ${b}</span> ?`,
+      opts: Array.from(opts).sort(() => Math.random() - 0.5),
+      ans,
+      sp: `כמה זה ${a} ועוד ${b}?`,
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> הַסְּפִירָה הִתְבַּלְבְּלָה קְצָת בַּדֶּרֶךְ.</div><div style="margin-top:6px;">🪄 <b>טְרִיק הַמִּסְפָּר הַגָּדוֹל בָּרֹאשׁ 🧠:</b> שָׂמִים אֶת הַמִּסְפָּר הַגָּדוֹל <b>${big}</b> בָּרֹאשׁ, וּמַמְשִׁיכִים לִסְפֹּר קָדִימָה רַק <b>${small}</b> צְעָדִים — וּמַגִּיעִים לְ-<b>${sum}</b>!</div>`,
+      explainSpeech: `בוא נבין יחד בשיטה קלה! שמים את המספר הגדול ${big} בראש, וממשיכים לספור קדימה רק ${small} צעדים — ומגיעים ל-${sum}! לחץ על ${sum}.`
+    };
+  };
+
+  window._G1_HEBREW = G1_HEBREW;
+  window._G1_LOGIC = G1_LOGIC;
+})();
+</script>
+  <!-- === GRADE 1 GRADUAL QUESTIONS + EASY METHOD EXPLANATIONS (PART 2) === -->
+<script>
+(function bindGrade1QuestionFlow() {
+  let prevQ = "";
+
+  window.nextQuestion = function() {
+    const gp = window.gameProgress || { stage: 1, score: 0, world: "math", currentSpeech: "" };
+    window.gameProgress = gp;
+    const w = gp.world || "math";
+
+    let item;
+    for (let i = 0; i < 10; i++) {
+      if (w === "hebrew" && window._G1_HEBREW) {
+        item = window._G1_HEBREW[Math.floor(Math.random() * window._G1_HEBREW.length)];
+      } else if (w === "logic" && window._G1_LOGIC) {
+        item = window._G1_LOGIC[Math.floor(Math.random() * window._G1_LOGIC.length)];
+      } else if (typeof window._buildG1MathItem === "function") {
+        item = window._buildG1MathItem(gp.stage || 1);
+      }
+      if (item && item.q !== prevQ) break;
+    }
+    if (!item) return;
+
+    prevQ = item.q;
+    gp.currentSpeech = item.sp;
+
+    const wNames = { math: "אִי הַחֶשְׁבּוֹן", hebrew: "יַעַר הָאוֹתִיּוֹת", logic: "כּוֹכַב הַצּוּרוֹת" };
+    const titleEl = document.getElementById("hud-world-title");
+    if (titleEl) titleEl.textContent = `${wNames[w] || wNames.math} • שָׁלָב ${gp.stage}`;
+
+    const qEl = document.getElementById("q-text");
+    if (qEl) qEl.innerHTML = item.q;
+
+    const hintEl = document.getElementById("hint-panel");
+    if (hintEl) hintEl.style.display = "none";
+
+    const grid = document.getElementById("opts-grid");
+    if (grid) {
+      grid.innerHTML = "";
+      item.opts.forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "opt-btn";
+        b.textContent = opt;
+        b.onclick = function() {
+          if (opt === item.ans) {
+            b.style.background = "#16a34a";
+            b.style.borderColor = "#ffffff";
+            gp.score += 10;
+            gp.stage += 1;
+            if (window.appState) {
+              window.appState.stage = gp.stage;
+              window.appState.score = gp.score;
+              window.appState.jumpTime = 1.4;
+            }
+            const scEl = document.getElementById("hud-score");
+            const stEl = document.getElementById("hud-stage");
+            if (scEl) scEl.textContent = gp.score;
+            if (stEl) stEl.textContent = gp.stage;
+
+            if (typeof window.sayHe === "function") window.sayHe("כל הכבוד! מצוין!");
+            setTimeout(window.nextQuestion, 1300);
+          } else {
+            b.style.background = "#dc2626";
+            if (hintEl) {
+              hintEl.style.display = "block";
+              hintEl.innerHTML = item.explainHTML;
+            }
+            if (typeof window.sayHe === "function") {
+              window.sayHe(item.explainSpeech);
+            }
+          }
+        };
+        grid.appendChild(b);
+      });
+    }
+
+    if (typeof window.sayHe === "function") window.sayHe(item.sp);
+  };
+
+  setTimeout(window.nextQuestion, 300);
+})();
+</script>
+  
   
 
   
