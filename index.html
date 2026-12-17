@@ -1634,6 +1634,296 @@
   setTimeout(loadFreshQuestion, 300);
 })();
 </script>
+  <!-- === UNIVERSAL BUTTONS & CATEGORIES UNLOCKER === -->
+<style>
+  .top-hud, .nav-pills, .nav-btn, .album-btn,
+  .mid-panels, .worlds-col, .w-btn, .pet-box, .c-btn,
+  .task-dock, .voice-btn, .opt-btn, .prizes-shelf-btn {
+    pointer-events: auto !important;
+  }
+  .top-hud { z-index: 70 !important; }
+  .mid-panels { z-index: 65 !important; }
+  .task-dock { z-index: 60 !important; }
+</style>
+
+<script>
+(function bindAllButtonsAndCategories() {
+  function speakClean(text) {
+    if (typeof window.sayHe === "function") {
+      window.sayHe(text);
+      return;
+    }
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const clean = String(text || "")
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
+      .replace(/[\u0591-\u05C7]/g, "")
+      .replace(/נווה/g, "נָוֶוה")
+      .trim();
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = "he-IL";
+    u.rate = 0.88;
+    window.speechSynthesis.speak(u);
+  }
+  window.sayHe = speakClean;
+
+  // 1. חיבור כפתור אלבום המדבקות וחנות VIP
+  const albumBtn = document.getElementById("open-album");
+  const albumModal = document.getElementById("modal-album");
+  if (albumBtn && albumModal) {
+    albumBtn.onclick = () => {
+      albumModal.style.display = "block";
+      speakClean("ברוכים הבאים לאלבום הניצחון! הדביקו מדבקות והשלימו סדרות.");
+    };
+  }
+  const closeAlbum = document.getElementById("close-album");
+  if (closeAlbum && albumModal) {
+    closeAlbum.onclick = () => { albumModal.style.display = "none"; };
+  }
+
+  // 2. חיבור המורה הפרטי וכל 4 הקטגוריות שבו
+  const QUICK_TUTOR = {
+    math: [
+      { t: "שִׁעוּר 1: חִבּוּר עִם תַּפּוּחִים 🍎", v: "🍎🍎🍎 + 🍎🍎 = 5", d: "שָׂמִים 3 תַּפּוּחִים וְעוֹד 2 תַּפּוּחִים, וְסוֹפְרִים יַחַד: 1, 2, 3, 4, 5!", s: "שיעור ראשון: שלושה תפוחים ועוד שני תפוחים שווה חמש!" },
+      { t: "שִׁעוּר 2: חֲבֵרִים שֶׁל 10 ✋✋", v: "✋ (5) + ✋ (5) = 10", d: "לְכָל יָד יֵשׁ 5 אֶצְבָּעוֹת. 5 וְעוֹד 5 שָׁוֶה 10!", s: "חמש ועוד חמש שווה עשר!" },
+      { t: "שִׁעוּר 3: חִסּוּר קַל 🎈", v: "5 - 2 = 3", d: "הָיוּ 5 בָּלוֹנִים וְהִתְפּוֹצְצוּ 2 — נִשְׁאֲרוּ 3!", s: "חמישה בלונים פחות שניים שווה שלושה!" }
+    ],
+    letters: [
+      { t: "שִׁעוּר 1: הָאוֹת א' (אָלֶף) 🦁", v: "א — אַרְיֵה 🦁 | אֲבַטִּיחַ 🍉", d: "א' הִיא הָאוֹת הָרִאשׁוֹנָה בָּאָלֶף-בֵּית!", s: "האות אלף, כמו אריה ואבטיח!" },
+      { t: "שִׁעוּר 2: הָאוֹת ב' (בֵּית) 🏠", v: "בּ — בַּיִת 🏠 | בָּנָנָה 🍌", d: "ב' עִם נְקֻדָּה נִשְׁמַעַת בּ כְּמוֹ בַּיִת!", s: "האות בית, כמו בית ובננה!" },
+      { t: "שִׁעוּר 3: הָאוֹת ש' (שִׁין) ☀️", v: "שׁ — שֶׁמֶשׁ ☀️ | שָׁלוֹם 👋", d: "שׁ מַתְחִילָה מִלִּים כְּמוֹ שֶׁמֶשׁ וְשָׁלוֹם!", s: "האות שין, כמו שמש ושלום!" }
+    ],
+    reading: [
+      { t: "שִׁעוּר 1: מְחַבְּרִים הֲבָרוֹת — שָׁ-לוֹם 👋", v: "שָׁ + לוֹם = שָׁלוֹם", d: "נְחַלֵּק לִשְׁנַיִם: שָׁ — לוֹם = שָׁלוֹם!", s: "שא, לום. ביחד: שלום!" },
+      { t: "שִׁעוּר 2: אַ-בָּא וְאִ-מָּא ❤️", v: "אַ + בָּא = אַבָּא | אִ + מָּא = אִמָּא", d: "קוֹרְאִים הֲבָרָה אַחַר הֲבָרָה: אַ-בָּא, אִ-מָּא!", s: "נקרא יחד: אבא ואמא!" }
+    ],
+    shapes: [
+      { t: "שִׁעוּר 1: מְשֻׁלָּשׁ 🔺", v: "🔺 3 צְלָעוֹת | 3 פִּנּוֹת", d: "לַמְּשֻׁלָּשׁ יֵשׁ 3 צְלָעוֹת ו-3 פִּנּוֹת חַדּוֹת!", s: "למשולש יש שלוש צלעות ושלוש פינות!" },
+      { t: "שִׁעוּר 2: רִבּוּעַ וְעִגּוּל 🟦⚽", v: "🟦 4 צְלָעוֹת | ⚽ 0 פִּנּוֹת", d: "לָרִבּוּעַ 4 צְלָעוֹת שָׁווֹת, וְלָעִגּוּל אֵין פִּנּוֹת בִּכְלָל!", s: "לריבוע ארבע צלעות שוות ולעיגול אין פינות בכלל!" }
+    ]
+  };
+
+  let curCat = "math", curIdx = 0;
+  function openAndDrawTutor() {
+    const modal = document.getElementById("modal-tutor");
+    if (!modal) return;
+    modal.style.display = "block";
+    const bank = (window.TUTOR_DATA && window.TUTOR_DATA[curCat]) ? window.TUTOR_DATA[curCat] : QUICK_TUTOR[curCat];
+    const item = bank[curIdx % bank.length];
+    document.getElementById("t-title").textContent = `${item.t} (${(curIdx % bank.length) + 1}/${bank.length})`;
+    document.getElementById("t-visual").textContent = item.v;
+    document.getElementById("t-desc").textContent = item.d;
+    speakClean(item.s);
+  }
+
+  const tutorBtn = document.getElementById("open-tutor");
+  if (tutorBtn) tutorBtn.onclick = openAndDrawTutor;
+  const closeTutor = document.getElementById("close-tutor");
+  if (closeTutor) closeTutor.onclick = () => { document.getElementById("modal-tutor").style.display = "none"; };
+
+  document.querySelectorAll(".cat-tab").forEach(tab => {
+    tab.onclick = () => {
+      document.querySelectorAll(".cat-tab").forEach(x => x.classList.remove("active"));
+      tab.classList.add("active");
+      curCat = tab.dataset.tcat || "math";
+      curIdx = 0;
+      openAndDrawTutor();
+    };
+  });
+  const tReplay = document.getElementById("t-replay");
+  if (tReplay) tReplay.onclick = openAndDrawTutor;
+  const tNext = document.getElementById("t-next");
+  if (tNext) tNext.onclick = () => { curIdx++; openAndDrawTutor(); };
+
+  // 3. חיבור כפתור המשחקים, הדרכה והתקנה לנייד
+  const gamesBtn = document.getElementById("open-games");
+  const gamesModal = document.getElementById("modal-games");
+  if (gamesBtn && gamesModal) {
+    gamesBtn.onclick = () => {
+      gamesModal.style.display = "block";
+      const gBal = document.getElementById("g-balloons");
+      if (gBal && typeof gBal.onclick === "function") gBal.onclick();
+    };
+  }
+  const closeGames = document.getElementById("close-games");
+  if (closeGames && gamesModal) closeGames.onclick = () => { gamesModal.style.display = "none"; };
+
+  const guideBtn = document.getElementById("open-guide");
+  const guideModal = document.getElementById("modal-guide");
+  if (guideBtn && guideModal) {
+    guideBtn.onclick = () => {
+      guideModal.style.display = "block";
+      speakClean("ברוכים הבאים להדרכה! בחרו עולם למעלה, פתרו תרגילים ואספו מדבקות לאלבום.");
+    };
+  }
+  const closeGuide = document.getElementById("close-guide");
+  if (closeGuide && guideModal) closeGuide.onclick = () => { guideModal.style.display = "none"; };
+
+  const installBtn = document.getElementById("install-phone");
+  if (installBtn) {
+    installBtn.onclick = () => alert("📲 להתקנה בנייד: לחצו בדפדפן למעלה על 3 הנקודות (⋮) ⬅️ ובחרו 'הוספה למסך הבית'!");
+  }
+
+  // 4. חיבור כפתורי הטיפול בחיה (אוכל, מים, ליטוף)
+  const feedBtn = document.getElementById("do-feed");
+  if (feedBtn) {
+    feedBtn.onclick = () => {
+      const bf = document.getElementById("bar-food");
+      if (bf) bf.style.width = "100%";
+      const cry = document.getElementById("pet-cry");
+      if (cry) cry.style.display = "none";
+      if (window.appState) window.appState.jumpTime = 1.1;
+      speakClean("יאמי! איזה טעים! תודה שטיפלת בי!");
+    };
+  }
+  const waterBtn = document.getElementById("do-water");
+  if (waterBtn) {
+    waterBtn.onclick = () => {
+      const bh = document.getElementById("bar-happy");
+      if (bh) bh.style.width = "100%";
+      const cry = document.getElementById("pet-cry");
+      if (cry) cry.style.display = "none";
+      if (window.appState) window.appState.jumpTime = 1.1;
+      speakClean("איזה מים מרעננים! אני שמח!");
+    };
+  }
+  const petBtn = document.getElementById("do-pet");
+  if (petBtn) {
+    petBtn.onclick = () => {
+      const bh = document.getElementById("bar-happy");
+      if (bh) bh.style.width = "100%";
+      if (window.appState) window.appState.jumpTime = 1.3;
+      speakClean("איזה כיף! אני אוהב אותך!");
+    };
+  }
+})();
+</script>
+  <!-- === POP-UP STICKER REWARD CELEBRATION ON SCREEN === -->
+<style>
+  #sticker-popup-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(5px);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    direction: rtl;
+  }
+  .sticker-pop-card {
+    background: linear-gradient(160deg, #1e3a8a 0%, #0f172a 100%);
+    border: 4px solid #facc15;
+    border-radius: 30px;
+    padding: 24px 20px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    color: #ffffff;
+    box-shadow: 0 20px 50px rgba(250, 204, 21, 0.45);
+    animation: popInBounce 0.45s ease-out;
+  }
+  @keyframes popInBounce {
+    0% { transform: scale(0.4); opacity: 0; }
+    75% { transform: scale(1.08); opacity: 1; }
+    100% { transform: scale(1); }
+  }
+  .sticker-big-badge {
+    width: 110px;
+    height: 110px;
+    margin: 10px auto;
+    border-radius: 26px;
+    background: radial-gradient(circle, #fef08a, #f59e0b);
+    border: 4px solid #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 64px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+  }
+</style>
+
+<div id="sticker-popup-overlay">
+  <div class="sticker-pop-card">
+    <div style="font-size:20px;font-weight:700;color:#93c5fd;">✨ הַפְתָּעָה בַּמַּסְלוּל! ✨</div>
+    <div style="font-size:28px;font-weight:700;color:#fde047;margin-top:4px;">כָּל הַכָּבוֹד! זָכִיתָ בְּמַדְבֵּקָה לָאַלְבּוֹם!</div>
+    <div class="sticker-big-badge" id="pop-sticker-emoji">🐱</div>
+    <div style="font-size:18px;color:#e2e8f0;margin:10px 0 16px 0;" id="pop-sticker-desc">
+      מַדְבֵּקָה חֲדָשָׁה מְחַכָּה לְךָ בְּאַלְבּוֹם הַנִּצָּחוֹן!
+    </div>
+    <div style="display:grid;grid-template-columns:1fr;gap:8px;">
+      <button type="button" id="btn-pop-open-album" class="big-green-btn" style="background:linear-gradient(180deg,#fde047,#d97706);color:#111;box-shadow:0 5px 0 #78350f;">
+        📒 פְּתַח אַלְבּוֹם וְהַדְבֵּק עַכְשָׁו!
+      </button>
+      <button type="button" id="btn-pop-continue" class="nav-btn" style="padding:11px;font-size:17px;">
+        ➡️ הַמְשֵׁךְ בַּמִּשְׂחָק
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initStickerPopupCelebration() {
+  const ALL_STICKERS = [
+    { icon: "🐱", label: "מִיצִי הַחֲתַלְתּוּל (סִדְרַת הַחַיּוֹת)" },
+    { icon: "🐰", label: "שֶׁלֶג הָאַרְנָבוֹן (סִדְרַת הַחַיּוֹת)" },
+    { icon: "🦁", label: "מֶלֶךְ הָאֲרָיוֹת (סִדְרַת הַחַיּוֹת)" },
+    { icon: "🚀", label: "טִיל הַחָלָל (סִדְרַת הַחָלָל)" },
+    { icon: "🛸", label: "חֲלָלִית הַקְּסָמִים (סִדְרַת הַחָלָל)" },
+    { icon: "🌟", label: "כּוֹכַב הַזָּהָב (סִדְרַת הַחָלָל)" },
+    { icon: "🌙", label: "יָרֵחַ מְחַיֵּךְ (סִדְרַת הַחָלָל)" },
+    { icon: "🍎", label: "תַּפּוּחַ אָדֹם (סִדְרַת הַפֵּרוֹת)" },
+    { icon: "🍌", label: "בָּנָנָה מְתוּקָה (סִדְרַת הַפֵּרוֹת)" },
+    { icon: "🍓", label: "תּוּת שָׂדֶה (סִדְרַת הַפֵּרוֹת)" },
+    { icon: "🍉", label: "אֲבַטִּיחַ קַיִץ (סִדְרַת הַפֵּרוֹת)" }
+  ];
+
+  let prevStage = (window.gameProgress && window.gameProgress.stage) || 1;
+  let rewardIdx = 0;
+
+  function triggerStickerPopup(stickerObj) {
+    const overlay = document.getElementById("sticker-popup-overlay");
+    if (!overlay) return;
+
+    document.getElementById("pop-sticker-emoji").textContent = stickerObj.icon;
+    document.getElementById("pop-sticker-desc").innerHTML =
+      `זָכִיתָ בְּמַדְבֵּקַת <b style="color:#fde047;">${stickerObj.label}</b>!<br>הַדְבֵּק אוֹתָהּ בָּאַלְבּוֹם כְּדֵי לְהַשְׁלִים סִדְרָה וְלִזְכּוֹת בְּמַטְבְּעוֹת!`;
+
+    overlay.style.display = "flex";
+
+    const kid = (window.appState && window.appState.kidName) ? window.appState.kidName : "";
+    if (typeof window.sayHe === "function") {
+      window.sayHe(`כל הכבוד ${kid}! זכית במדבקה חדשה לאלבום!`);
+    }
+  }
+
+  document.getElementById("btn-pop-open-album").onclick = function() {
+    document.getElementById("sticker-popup-overlay").style.display = "none";
+    const albumBtn = document.getElementById("open-album");
+    if (albumBtn && typeof albumBtn.onclick === "function") {
+      albumBtn.onclick();
+    }
+  };
+
+  document.getElementById("btn-pop-continue").onclick = function() {
+    document.getElementById("sticker-popup-overlay").style.display = "none";
+  };
+
+  // מעקב רציף: בכל פעם שעולים שלב, מקפיץ את חלון הזכייה במדבקה חדשה
+  setInterval(() => {
+    const curStage = (window.gameProgress && window.gameProgress.stage) ||
+                     (window.appState && window.appState.stage) || 1;
+    if (curStage > prevStage) {
+      prevStage = curStage;
+      const won = ALL_STICKERS[rewardIdx % ALL_STICKERS.length];
+      rewardIdx += 1;
+      setTimeout(() => triggerStickerPopup(won), 950);
+    }
+  }, 450);
+})();
+</script>
+
   
 </body>
 </html>
