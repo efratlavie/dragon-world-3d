@@ -2924,7 +2924,454 @@
 })();
 </script>
   
-  
+  <!-- === COMPLETE UPGRADE: GENDER + SAVE/RESUME + CLEAR HEBREW VOICE (PART 1) === -->
+<style>
+  .gender-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+  .g-choice {
+    background: #1e293b; border: 2.5px solid #64748b; color: #fff;
+    border-radius: 16px; padding: 12px 8px; font-size: 22px; font-weight: 700; cursor: pointer;
+  }
+  .g-choice.active { background: #1e3a8a; border-color: #facc15; color: #fde047; transform: scale(1.03); }
+  .mem-grid-big { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+  .mem-card-big {
+    background: linear-gradient(180deg, #0284c7, #0369a1); border: 2.5px solid #fff;
+    border-radius: 14px; height: 74px; font-size: 32px; font-weight: 700; color: #fff; cursor: pointer;
+  }
+</style>
+
+<script>
+(function initGrade1CompleteSuite() {
+  const SAVE_KEY = "kita_alef_3d_profile_v2";
+  window.userProfile = { name: "", gender: "boy" }; // "boy" | "girl"
+
+  // 1. מנוע קריינות עברית טבעי וברור לילדים
+  const SPOKEN_LETTERS = {
+    "א": "אלף", "ב": "בית", "ג": "גימל", "ד": "דלת", "ה": "הא",
+    "ו": "וו", "ז": "זין", "ח": "חית", "ט": "טית", "י": "יוד",
+    "כ": "כף", "ך": "כף סופית", "ל": "למד", "מ": "מם", "ם": "מם סופית",
+    "נ": "נון", "ן": "נון סופית", "ס": "סמך", "ע": "עין", "פ": "פא",
+    "ף": "פא סופית", "צ": "צדי", "ץ": "צדי סופית", "ק": "קוף",
+    "ר": "ריש", "ש": "שין", "ת": "תו"
+  };
+
+  function prepareClearHebrew(raw) {
+    let t = String(raw || "");
+    t = t.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ");
+    t = t.replace(/[\u0591-\u05C7]/g, "");
+    t = t.replace(/נווה/g, "נָוֶוה");
+    t = t.replace(/(^|\s)([א-ת])'(?=\s|$|[.,!?])/g, (_, sp, ch) => sp + (SPOKEN_LETTERS[ch] || ch));
+    t = t.replace(/(האות|באות|על)\s+([א-ת])(?=\s|$|[.,!?])/g, (_, p, ch) => p + " " + (SPOKEN_LETTERS[ch] || ch));
+    t = t.replace(/[!]+/g, ", ").replace(/\s+/g, " ").trim();
+    return t;
+  }
+
+  let bestHeVoice = null;
+  function selectBestHebrewVoice() {
+    if (!("speechSynthesis" in window)) return;
+    const all = window.speechSynthesis.getVoices() || [];
+    const he = all.filter(v => (v.lang || "").toLowerCase().includes("he") || /hebrew|עברית|carmit|hila|asaf/i.test(v.name));
+    bestHeVoice =
+      he.find(v => /google/i.test(v.name)) ||
+      he.find(v => /carmit|hila/i.test(v.name)) ||
+      he[0] || null;
+  }
+  if ("speechSynthesis" in window) {
+    selectBestHebrewVoice();
+    window.speechSynthesis.onvoiceschanged = selectBestHebrewVoice;
+  }
+
+  window.sayHe = function(text) {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.resume();
+      window.speechSynthesis.cancel();
+      if (!bestHeVoice) selectBestHebrewVoice();
+      const spoken = prepareClearHebrew(text);
+      if (!spoken) return;
+      const u = new SpeechSynthesisUtterance(spoken);
+      u.lang = "he-IL";
+      if (bestHeVoice) u.voice = bestHeVoice;
+      u.rate = 0.85;
+      u.pitch = 1.05;
+      window._keepSpeechAlive = u;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  };
+
+  window.gText = function(boyForm, girlForm) {
+    return (window.userProfile.gender === "girl") ? girlForm : boyForm;
+  };
+
+  // 2. שמירה אוטומטית של התקדמות הילד/ה (שלב, נקודות, מדבקות, מטבעות)
+  window.saveKidProgress = function() {
+    try {
+      if (!window.userProfile.name) return;
+      const data = {
+        name: window.userProfile.name,
+        gender: window.userProfile.gender,
+        stage: (window.gameProgress && window.gameProgress.stage) || 1,
+        score: (window.gameProgress && window.gameProgress.score) || 0,
+        pet: (window.appState && window.appState.pet) || "dog",
+        coins: (window.stickerAlbumData && window.stickerAlbumData.coins) || 20,
+        unlocked: window.stickerAlbumData ? Array.from(window.stickerAlbumData.unlocked) : ["🐶"],
+        glued: window.stickerAlbumData ? Array.from(window.stickerAlbumData.glued) : []
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  };
+
+  // 3. שדרוג מסך הכניסה לבחירת בן/בת + משתמש חוזר/חדש
+  const regCard = document.querySelector("#screen-register .hero-card");
+  if (regCard) {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) {}
+
+    regCard.innerHTML = `
+      <div style="font-size:44px;">👋🌟</div>
+      <div style="font-size:28px;font-weight:700;color:#facc15;">בָּרוּךְ הַבָּא! בְּרוּכָה הַבָּאָה!</div>
+      ${saved && saved.name ? `
+        <div style="background:#1e3a8a;border:2px solid #4ade80;border-radius:18px;padding:12px;margin:10px 0;">
+          <div style="font-size:19px;color:#86efac;font-weight:700;">מָצָאנוּ שְׁמִירָה שֶׁל ${saved.name} (שָׁלָב ${saved.stage} • ${saved.score} נְקֻדּוֹת)</div>
+          <button type="button" id="btn-resume-saved" class="big-green-btn" style="margin-top:8px;font-size:20px;">
+            🔄 הַמְשֵׁךְ כְּ-${saved.name} מֵאוֹתָהּ נְקֻדָּה!
+          </button>
+        </div>
+        <div style="font-size:17px;color:#cbd5e1;margin:6px 0;">אוֹ הַתְחִילוּ כְּמִשְׁתַּמֵּשׁ חָדָשׁ:</div>
+      ` : ""}
+      <div style="font-size:19px;color:#e2e8f0;margin-top:6px;">קֹדֶם נִבְחַר — אַתָּה בֵּן אוֹ אַתְּ בַּת?</div>
+      <div class="gender-row">
+        <button type="button" class="g-choice active" id="pick-boy">👦 אֲנִי בֵּן</button>
+        <button type="button" class="g-choice" id="pick-girl">👧 אֲנִי בַּת</button>
+      </div>
+      <input type="text" id="input-kid-name-v2" class="name-input" placeholder="כִּתְבוּ כָּאן אֶת הַשֵּׁם..." autocomplete="off" />
+      <button type="button" id="btn-start-new-user" class="big-green-btn" style="background:linear-gradient(180deg,#fde047,#d97706);color:#111;box-shadow:0 5px 0 #78350f;">
+        ✨ מִשְׁתַּמֵּשׁ חָדָשׁ — הַמְשֵׁךְ
+      </button>
+    `;
+
+    document.getElementById("pick-boy").onclick = function() {
+      window.userProfile.gender = "boy";
+      this.classList.add("active");
+      document.getElementById("pick-girl").classList.remove("active");
+      window.sayHe("נבחר בן! כתוב את שמך ונמשיך.");
+    };
+    document.getElementById("pick-girl").onclick = function() {
+      window.userProfile.gender = "girl";
+      this.classList.add("active");
+      document.getElementById("pick-boy").classList.remove("active");
+      window.sayHe("נבחרה בת! כתבי את שמך ונמשיך.");
+    };
+
+    if (saved && saved.name && document.getElementById("btn-resume-saved")) {
+      document.getElementById("btn-resume-saved").onclick = function() {
+        window.userProfile.name = saved.name;
+        window.userProfile.gender = saved.gender || "boy";
+        if (window.gameProgress) {
+          window.gameProgress.stage = saved.stage || 1;
+          window.gameProgress.score = saved.score || 0;
+        }
+        if (window.appState) {
+          window.appState.kidName = saved.name;
+          window.appState.stage = saved.stage || 1;
+          window.appState.score = saved.score || 0;
+          window.appState.pet = saved.pet || "dog";
+        }
+        if (window.stickerAlbumData) {
+          window.stickerAlbumData.coins = saved.coins || 20;
+          window.stickerAlbumData.unlocked = new Set(saved.unlocked || ["🐶"]);
+          window.stickerAlbumData.glued = new Set(saved.glued || []);
+          if (typeof window.renderFullAlbum === "function") window.renderFullAlbum();
+        }
+        document.getElementById("hud-kid-name").innerHTML = `👋 שָׁלוֹם, <b style="color:#4ade80;">${saved.name}</b>`;
+        document.getElementById("hud-score").textContent = saved.score || 0;
+        document.getElementById("hud-stage").textContent = saved.stage || 1;
+        document.getElementById("screen-register").style.display = "none";
+        document.getElementById("screen-pets").style.display = "none";
+        window.sayHe(window.gText(`ברוך שובך ${saved.name}! ממשיכים בדיוק מאיפה שעצרת!`, `ברוכה השבה ${saved.name}! ממשיכות בדיוק מאיפה שעצרת!`));
+        if (typeof window.nextQuestion === "function") window.nextQuestion();
+      };
+    }
+
+    document.getElementById("btn-start-new-user").onclick = function() {
+      const nm = (document.getElementById("input-kid-name-v2").value || "").trim();
+      if (!nm) {
+        window.sayHe(window.gText("כתוב קודם את שמך בתיבה!", "כתבי קודם את שמך בתיבה!"));
+        return;
+      }
+      window.userProfile.name = nm;
+      if (window.appState) window.appState.kidName = nm;
+      document.getElementById("hud-kid-name").innerHTML = `👋 שָׁלוֹם, <b style="color:#4ade80;">${nm}</b>`;
+      document.getElementById("welcome-kid-title").textContent = window.gText(`בָּרוּךְ הַבָּא, ${nm}! בְּחַר חָבֵר לַמַּסְלוּל`, `בְּרוּכָה הַבָּאָה, ${nm}! בַּחֲרִי חָבֵר לַמַּסְלוּל`);
+      document.getElementById("screen-register").style.display = "none";
+      document.getElementById("screen-pets").style.display = "flex";
+      window.saveKidProgress();
+      window.sayHe(window.gText(`ברוך הבא ${nm}! עכשיו בחר חיה מתוקה שתלווה אותך.`, `ברוכה הבאה ${nm}! עכשיו בחרי חיה מתוקה שתלווה אותך.`));
+    };
+  }
+})();
+</script>
+  <!-- === FIX TUTOR LTR EQUATIONS + BALLOONS GAME + BIG SHUFFLED MEMORY GAME (PART 2) === -->
+<script>
+(function fixTutorEquationsAndMiniGames() {
+  // 1. יישור כל תרגילי החשבון במורה הפרטי משמאל לימין (5 - 2 = 3)
+  function alignTutorVisual() {
+    const tv = document.getElementById("t-visual");
+    if (!tv) return;
+    tv.innerHTML = tv.textContent.replace(/(\d+\s*[+\-×÷=><]\s*\d+(?:\s*=\s*\d+)?)/g, '<span class="math-ltr">$1</span>');
+  }
+  setInterval(alignTutorVisual, 350);
+
+  // 2. תיקון מלא של משחק הבלונים
+  function launchBalloonsGame() {
+    const box = document.getElementById("games-stage");
+    if (!box) return;
+    const target = Math.floor(Math.random() * 9) + 1;
+    const colors = ["#ef4444", "#3b82f6", "#10b981", "#f59e0b", "#a855f7"];
+    const set = new Set([target]);
+    while (set.size < 5) set.add(Math.floor(Math.random() * 10) + 1);
+    const nums = Array.from(set).sort(() => Math.random() - 0.5);
+
+    box.innerHTML = `
+      <div style="font-size:22px;font-weight:700;color:#fde047;margin-bottom:10px;">
+        פּוֹצְצוּ אֶת הַבָּלוֹן עִם הַמִּסְפָּר: <span style="font-size:30px;color:#fff;">${target}</span>
+      </div>
+      <div id="balloons-row" style="display:flex;justify-content:center;flex-wrap:wrap;gap:8px;"></div>
+    `;
+    const row = document.getElementById("balloons-row");
+    nums.forEach((n, idx) => {
+      const b = document.createElement("button");
+      b.className = "balloon";
+      b.style.cssText = `background:${colors[idx]};width:74px;height:86px;font-size:28px;`;
+      b.textContent = n;
+      b.onclick = function() {
+        if (n === target) {
+          if (window.gameProgress) window.gameProgress.score += 10;
+          const sc = document.getElementById("hud-score");
+          if (sc && window.gameProgress) sc.textContent = window.gameProgress.score;
+          if (typeof window.saveKidProgress === "function") window.saveKidProgress();
+          window.sayHe("בום! כל הכבוד! מצאת את המספר הנכון!");
+          launchBalloonsGame();
+        } else {
+          window.sayHe(`זה המספר ${n}, חפש את המספר ${target}!`);
+        }
+      };
+      row.appendChild(b);
+    });
+    window.sayHe(`פוצצו את הבלון עם המספר ${target}`);
+  }
+
+  // 3. תיקון משחק הזיכרון: 12 קוביות גדולות (6 זוגות) + ערבוב אקראי אמיתי בכל הפעלה
+  function launchBigShuffledMemory() {
+    const box = document.getElementById("games-stage");
+    if (!box) return;
+    const allEmojis = ["🐶", "🐱", "🐰", "🦁", "🍎", "🍌", "🍓", "🚀", "🌟", "⚽", "🦋", "🍦"];
+    // בחירת 6 זוגות שונים באקראי בכל משחק וערבוב Fisher-Yates מלא
+    const picked = [...allEmojis].sort(() => Math.random() - 0.5).slice(0, 6);
+    const deck = [...picked, ...picked];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+
+    let openCards = [];
+    let matchedCount = 0;
+
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:20px;font-weight:700;color:#c4b5fd;">🧠 מִצְאוּ אֶת 6 הַזּוּגוֹת הַזֵּהִים!</span>
+        <button type="button" id="btn-reshuffle-mem" class="nav-btn" style="font-size:15px;">🔀 עַרְבֵּב מֵחָדָשׁ</button>
+      </div>
+      <div class="mem-grid-big" id="mem-grid-big"></div>
+    `;
+
+    document.getElementById("btn-reshuffle-mem").onclick = launchBigShuffledMemory;
+    const grid = document.getElementById("mem-grid-big");
+
+    deck.forEach(sym => {
+      const card = document.createElement("button");
+      card.className = "mem-card-big";
+      card.textContent = "❓";
+      card.onclick = function() {
+        if (card.dataset.done || openCards.length === 2 || openCards.includes(card)) return;
+        card.textContent = sym;
+        card.style.background = "#1e3a8a";
+        openCards.push(card);
+
+        if (openCards.length === 2) {
+          if (openCards[0].textContent === openCards[1].textContent) {
+            openCards[0].dataset.done = "1";
+            openCards[1].dataset.done = "1";
+            openCards[0].style.background = "#16a34a";
+            openCards[1].style.background = "#16a34a";
+            matchedCount += 1;
+            if (window.gameProgress) window.gameProgress.score += 10;
+            const sc = document.getElementById("hud-score");
+            if (sc && window.gameProgress) sc.textContent = window.gameProgress.score;
+            if (typeof window.saveKidProgress === "function") window.saveKidProgress();
+
+            if (matchedCount === 6) {
+              window.sayHe("וואו, מדהים! מצאת את כל ששת הזוגות!");
+              setTimeout(launchBigShuffledMemory, 1800);
+            } else {
+              window.sayHe("כל הכבוד! מצאת זוג!");
+            }
+            openCards = [];
+          } else {
+            setTimeout(() => {
+              openCards[0].textContent = "❓";
+              openCards[1].textContent = "❓";
+              openCards[0].style.background = "#0284c7";
+              openCards[1].style.background = "#0284c7";
+              openCards = [];
+            }, 750);
+          }
+        }
+      };
+      grid.appendChild(card);
+    });
+    window.sayHe("משחק הזיכרון! מצאו את ששת הזוגות הזהים.");
+  }
+
+  const gBal = document.getElementById("g-balloons");
+  if (gBal) gBal.onclick = launchBalloonsGame;
+  const gMem = document.getElementById("g-memory");
+  if (gMem) gMem.onclick = launchBigShuffledMemory;
+  const openGamesBtn = document.getElementById("open-games");
+  if (openGamesBtn) {
+    openGamesBtn.onclick = () => {
+      document.getElementById("modal-games").style.display = "block";
+      launchBalloonsGame();
+    };
+  }
+})();
+</script>
+<!-- === EXPANDED NON-REPEATING SHAPES & ACCURATE HEBREW PHONICS (PART 3A) === -->
+<script>
+(function expandShapesAndLettersWithoutRepeats() {
+  window._G1_HEBREW = [
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 👨 אַבָּא?", opts: ["א", "ב", "ג", "ד"], ans: "א", sp: "באיזו אות מתחילה המילה אבא?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> הָאוֹת שֶׁבָּחַרְתָּ לֹא עוֹשָׂה אֶת הַצְּלִיל <b>אַ</b>.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>אַ</b> - בָּא. הַפֶּה נִפְתָּח בִּצְלִיל <b>אַ</b> (כְּמוֹ אַרְיֵה) — זוֹ הָאוֹת <b>א' (אָלֶף)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: א, בא. הפה נפתח בצליל א, כמו אריה — זו האות אלף! לחץ על אלף." },
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🏠 בַּיִת?", opts: ["ב", "ד", "כ", "ת"], ans: "ב", sp: "באיזו אות מתחילה המילה בית?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> בּוֹא נַקְשִׁיב לַצְּלִיל הָרִאשׁוֹן שֶׁל <b>בַּיִת</b>.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>בַּ</b> - יִת (כְּמוֹ בָּנָנָה). הַצְּלִיל הָרִאשׁוֹן הוּא <b>בַּ</b> — זוֹ הָאוֹת <b>ב' (בֵּית)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: ב, ית, כמו בננה. הצליל הראשון הוא ב — זו האות בית! לחץ על בית." },
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🐪 גָּמָל?", opts: ["ג", "ד", "ז", "ח"], ans: "ג", sp: "באיזו אות מתחילה המילה גמל?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> הָאוֹת שֶׁבָּחַרְתָּ לֹא עוֹשָׂה אֶת הַצְּלִיל <b>גָּ</b>.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>גָּ</b> - מָל (כְּמוֹ גְּלִידָה). הַצְּלִיל הָרִאשׁוֹן הוּא <b>גָּ</b> — זוֹ הָאוֹת <b>ג' (גִּימֶל)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: ג, מל, כמו גלידה. הצליל הראשון הוא ג — זו האות גימל! לחץ על גימל." },
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🐟 דָּג?", opts: ["ד", "ב", "ר", "ת"], ans: "ד", sp: "באיזו אות מתחילה המילה דג?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> בּוֹא נַקְשִׁיב לַצְּלִיל הָרִאשׁוֹן שֶׁל <b>דָּג</b>.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> הַמִּלָּה <b>דָּג</b> מַתְחִילָה בִּצְלִיל <b>דָּ</b> (כְּמוֹ דֹּב) — זוֹ הָאוֹת <b>ד' (דָּלֶת)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! המילה דג מתחילה בצליל ד, כמו דוב — זו האות דלת! לחץ על דלת." },
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🐱 חָתוּל?", opts: ["ח", "כ", "ת", "ל"], ans: "ח", sp: "באיזו אות מתחילה המילה חתול?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> הָאוֹת שֶׁבָּחַרְתָּ לֹא עוֹשָׂה אֶת הַצְּלִיל <b>חָ</b>.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>חָ</b> - תוּל (כְּמוֹ חָלָב). הַצְּלִיל הָרִאשׁוֹן הוּא <b>חָ</b> — זוֹ הָאוֹת <b>ח' (חֵית)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: ח, תול, כמו חלב. הצליל הראשון הוא ח — זו האות חית! לחץ על חית." },
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🐶 כֶּלֶב?", opts: ["כ", "ג", "ל", "ב"], ans: "כ", sp: "באיזו אות מתחילה המילה כלב?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> נַקְשִׁיב שׁוּב לַצְּלִיל הָרִאשׁוֹן שֶׁל <b>כֶּלֶב</b>.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>כֶּ</b> - לֶב (כְּמוֹ כַּדּוּר). הַצְּלִיל הָרִאשׁוֹן הוּא <b>כֶּ</b> — זוֹ הָאוֹת <b>כ' (כַּף)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: כה, לב, כמו כדור. הצליל הראשון הוא כה — זו האות כף! לחץ על כף." },
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 👑 מֶלֶךְ?", opts: ["מ", "נ", "ל", "ס"], ans: "מ", sp: "באיזו אות מתחילה המילה מלך?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> הָאוֹת שֶׁבָּחַרְתָּ לֹא עוֹשָׂה אֶת הַצְּלִיל <b>מֶ</b>.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>מֶ</b> - לֶךְ (כְּמוֹ מַיִם). הַצְּלִיל הָרִאשׁוֹן הוּא <b>מֶ</b> — זוֹ הָאוֹת <b>מ' (מֵם)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: מה, לך, כמו מים. הצליל הראשון הוא מה — זו האות מם! לחץ על מם." },
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה ☀️ שֶׁמֶשׁ?", opts: ["ש", "ס", "מ", "א"], ans: "ש", sp: "באיזו אות מתחילה המילה שמש?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> נַקְשִׁיב לַצְּלִיל הָרִאשׁוֹן שֶׁל <b>שֶׁמֶשׁ</b>.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>שֶׁ</b> - מֶשׁ (כְּמוֹ שָׁלוֹם). הַצְּלִיל הָרִאשׁוֹן הוּא <b>שֶׁ</b> — זוֹ הָאוֹת <b>ש' (שִׁין)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: שה, מש, כמו שלום. הצליל הראשון הוא שה — זו האות שין! לחץ על שין." },
+    { q: "בְּאֵיזוֹ אוֹת מַתְחִילָה הַמִּלָּה 🍎 תַּפּוּחַ?", opts: ["ת", "ט", "פ", "א"], ans: "ת", sp: "באיזו אות מתחילה המילה תפוח?",
+      explainHTML: `<div>❌ <b>לָמָּה זוֹ טָעוּת?</b> נַקְשִׁיב לַצְּלִיל הָרִאשׁוֹן שֶׁל <b>תַּפּוּחַ</b>.</div><div style="margin-top:6px;">🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נַגִּיד לְאַט: <b>תַּ</b> - פּוּחַ (כְּמוֹ תּוּת). הַצְּלִיל הָרִאשׁוֹן הוּא <b>תַּ</b> — זוֹ הָאוֹת <b>ת' (תָּו)</b>!</div>`,
+      explainSpeech: "בוא נבין יחד! נגיד לאט: ת, פוח, כמו תות. הצליל הראשון הוא ת — זו האות תו! לחץ על תו." }
+  ];
+    window._G1_LOGIC = [
+    { q: "כַּמָּה צְלָעוֹת יֵשׁ לַמְּשֻׁלָּשׁ 🔺 ?", opts: ["2", "3", "4", "5"], ans: "3", sp: "כמה צלעות יש למשולש?",
+      explainHTML: `<div>🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> תַּחְשֹׁב עַל מְשֻׁלַּשׁ פִּיצָה 🍕 — יֵשׁ לוֹ <b>3 צְלָעוֹת</b>!</div>`,
+      explainSpeech: "תחשוב על משולש פיצה, יש לו שלוש צלעות!" },
+    { q: "כַּמָּה צְלָעוֹת שָׁווֹת יֵשׁ לָרִבּוּעַ 🟦 ?", opts: ["3", "4", "5", "6"], ans: "4", sp: "כמה צלעות שוות יש לריבוע?",
+      explainHTML: `<div>🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נִסְפֹּר אֶת הַקַּוִּים שֶׁל הָרִבּוּעַ: לְמַעְלָה, לְמַטָּה, יָמִין וּשְׂמֹאל — <b>4 צְלָעוֹת</b>!</div>`,
+      explainSpeech: "נספור את הקווים של הריבוע: למעלה, למטה, ימין ושמאל — ארבע צלעות!" },
+    { q: "כַּמָּה פִּנּוֹת יֵשׁ לָעִגּוּל ⚽ ?", opts: ["0", "1", "2", "4"], ans: "0", sp: "כמה פינות יש לעיגול?",
+      explainHTML: `<div>🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> הָעִגּוּל חָלָק כְּמוֹ כַּדּוּר ⚽ וְאֵין לוֹ פִּנּוֹת בִּכְלָל — <b>0 פִּנּוֹת</b>!</div>`,
+      explainSpeech: "העיגול חלק כמו כדור ואין לו פינות בכלל — אפס!" },
+    { q: "אֵיזוֹ צוּרָה דּוֹמָה לְדֶלֶת אוֹ לְמָסָךְ 🚪 ?", opts: ["מַלְבֵּן", "עִגּוּל", "מְשֻׁלָּשׁ", "כּוֹכָב"], ans: "מַלְבֵּן", sp: "איזו צורה דומה לדלת או למסך?",
+      explainHTML: `<div>🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> לְדֶלֶת יֵשׁ שְׁתֵּי צְלָעוֹת אֲרֻכּוֹת וּשְׁתַּיִם קְצָרוֹת — זוֹ צוּרַת <b>מַלְבֵּן</b>!</div>`,
+      explainSpeech: "לדלת יש שתי צלעות ארוכות ושתיים קצרות — זו צורת מלבן!" },
+    { q: "כַּמָּה קַרְנַיִם יֵשׁ לְכוֹכָב ⭐ ?", opts: ["3", "4", "5", "6"], ans: "5", sp: "כמה קרניים יש לכוכב?",
+      explainHTML: `<div>🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נִסְפֹּר אֶת הַשְּׁפִּיצִים שֶׁל הַכּוֹכָב ⭐ — יֵשׁ לוֹ <b>5 קַרְנַיִם</b>!</div>`,
+      explainSpeech: "נספור את השפיצים של הכוכב — יש לו חמש קרניים!" },
+    { q: "מָה יוֹצֵא דֹּפֶן: 🍎 תַּפּוּחַ, 🍌 בָּנָנָה, 👟 נַעַל?", opts: ["תַּפּוּחַ", "בָּנָנָה", "נַעַל", "כֻּלָּם"], ans: "נַעַל", sp: "מה יוצא דופן: תפוח, בננה, או נעל?",
+      explainHTML: `<div>🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> תַּפּוּחַ וּבָנָנָה הֵם פֵּרוֹת שֶׁאוֹכְלִים, אֲבָל <b>נַעַל</b> נוֹעֲלִים עַל הָרֶגֶל!</div>`,
+      explainSpeech: "תפוח ובננה אוכלים, אבל נעל נועלים על הרגל!" },
+    { q: "מָה יוֹצֵא דֹּפֶן: 🐶 כֶּלֶב, 🐱 חָתוּל, 🪑 כִּסֵּא?", opts: ["כֶּלֶב", "חָתוּל", "כִּסֵּא", "אַף אֶחָד"], ans: "כִּסֵּא", sp: "מה יוצא דופן: כלב, חתול, או כיסא?",
+      explainHTML: `<div>🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> כֶּלֶב וְחָתוּל הֵם בַּעֲלֵי חַיִּים, וְ<b>כִּסֵּא</b> הוּא רָהִיט!</div>`,
+      explainSpeech: "כלב וחתול הם בעלי חיים, וכיסא הוא רהיט!" },
+    { q: "אֵיזוֹ חַיָּה גְּדוֹלָה יוֹתֵר: 🐘 פִּיל אוֹ 🐭 עַכְבָּר?", opts: ["פִּיל", "עַכְבָּר", "אוֹתוֹ גֹּדֶל", "נְמָלָה"], ans: "פִּיל", sp: "איזו חיה גדולה יותר, פיל או עכבר?",
+      explainHTML: `<div>🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> הַ<b>פִּיל</b> עֲנָקִי וְהָעַכְבָּר קָטָן!</div>`,
+      explainSpeech: "הפיל ענקי והעכבר קטן — הפיל גדול יותר!" },
+    { q: "מָה הַהֶפֶךְ שֶׁל חַם 🔥 ?", opts: ["קַר", "גָּדוֹל", "מָהִיר", "גָּבוֹהַּ"], ans: "קַר", sp: "מה ההפך של חם?",
+      explainHTML: `<div>🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> אֵשׁ הִיא חַמָּה 🔥, וּגְלִידָה הִיא <b>קָרָה ❄️</b>!</div>`,
+      explainSpeech: "אש היא חמה, וגלידה היא קרה! ההפך של חם הוא קר." },
+    { q: "מָה בָּא אַחֲרֵי יוֹם רִאשׁוֹן בַּשָּׁבוּעַ?", opts: ["יוֹם שֵׁנִי", "יוֹם שְׁלִישִׁי", "יוֹם שִׁשִּׁי", "שַׁבָּת"], ans: "יוֹם שֵׁנִי", sp: "מה בא אחרי יום ראשון בשבוע?",
+      explainHTML: `<div>🪄 <b>הַשִּׁיטָה הַקַּלָּה:</b> נִסְפֹּר יַחַד: רִאשׁוֹן, וְאַחֲרָיו <b>יוֹם שֵׁנִי</b>!</div>`,
+      explainSpeech: "נספור ביחד: ראשון, ואחריו יום שני!" }
+  ];
+    const queues = { hebrew: [], logic: [] };
+  function popUnique(cat, sourceArr) {
+    if (!queues[cat] || queues[cat].length === 0) {
+      queues[cat] = [...sourceArr].sort(() => Math.random() - 0.5);
+    }
+    return queues[cat].pop();
+  }
+
+  const origNext = window.nextQuestion;
+  window.nextQuestion = function() {
+    if (typeof window.saveKidProgress === "function") window.saveKidProgress();
+    const gp = window.gameProgress || { stage: 1, score: 0, world: "math", currentSpeech: "" };
+    if (gp.world === "hebrew" || gp.world === "logic") {
+      const item = popUnique(gp.world, gp.world === "hebrew" ? window._G1_HEBREW : window._G1_LOGIC);
+      gp.currentSpeech = item.sp;
+      const wNames = { hebrew: "יַעַר הָאוֹתִיּוֹת", logic: "כּוֹכַב הַצּוּרוֹת" };
+      document.getElementById("hud-world-title").textContent = `${wNames[gp.world]} • שָׁלָב ${gp.stage}`;
+      document.getElementById("q-text").innerHTML = item.q;
+      const hintEl = document.getElementById("hint-panel");
+      if (hintEl) hintEl.style.display = "none";
+
+      const grid = document.getElementById("opts-grid");
+      grid.innerHTML = "";
+      [...item.opts].sort(() => Math.random() - 0.5).forEach(opt => {
+        const b = document.createElement("button");
+        b.className = "opt-btn";
+        b.textContent = opt;
+        b.onclick = function() {
+          if (opt === item.ans) {
+            b.style.background = "#16a34a";
+            gp.score += 10;
+            gp.stage += 1;
+            if (window.appState) {
+              window.appState.stage = gp.stage;
+              window.appState.score = gp.score;
+              window.appState.jumpTime = 1.4;
+            }
+            document.getElementById("hud-score").textContent = gp.score;
+            document.getElementById("hud-stage").textContent = gp.stage;
+            if (typeof window.saveKidProgress === "function") window.saveKidProgress();
+            window.sayHe(window.gText("כל הכבוד! מצוין!", "כל הכבוד! מצוינת!"));
+            setTimeout(window.nextQuestion, 1300);
+          } else {
+            b.style.background = "#dc2626";
+            if (hintEl) {
+              hintEl.style.display = "block";
+              hintEl.innerHTML = item.explainHTML;
+            }
+            window.sayHe(item.explainSpeech);
+          }
+        };
+        grid.appendChild(b);
+      });
+      window.sayHe(item.sp);
+    } else if (typeof origNext === "function") {
+      origNext();
+    }
+  };
+})();
+</script>
+</body>
+</html>
+
   
 
   
